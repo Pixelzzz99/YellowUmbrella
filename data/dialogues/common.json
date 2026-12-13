@@ -1,0 +1,7 @@
+{
+  "_comment": "ЧЕРНОВИК. Общие реплики.",
+  "meltdown": {"start": "a", "nodes": {
+    "a": {"speaker": "mira", "emotion": "rage", "text": "ХВАТИТ! ХВАТИТ!", "auto": 1.6, "next": "b"},
+    "b": {"speaker": "mira_thought", "emotion": "crying", "text": "Я снова сорвалась. Внутри пусто и стыдно.", "auto": 2.0, "end": true}
+  }}
+}

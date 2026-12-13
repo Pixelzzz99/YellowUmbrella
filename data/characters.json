@@ -1,0 +1,11 @@
+{
+  "mira": {"name": "Мира", "color": "#e0b13a", "portrait": "mira", "heard": false},
+  "mira_thought": {"name": "Мира (про себя)", "color": "#cdb88a", "portrait": "mira", "thought": true, "heard": false},
+  "aunt": {"name": "Тётя Лера", "color": "#a88fb0", "portrait": "aunt"},
+  "uncle": {"name": "Дядя Олег", "color": "#b08a6a", "portrait": "uncle"},
+  "danya": {"name": "Даня", "color": "#7fa3cf", "portrait": "danya"},
+  "alisa": {"name": "Алиса", "color": "#d98aa0", "portrait": "", "heard": false},
+  "mother": {"name": "Мама Алисы", "color": "#a0a0a0", "portrait": "", "heard": false},
+  "phone": {"name": "Телефон", "color": "#8fb5a8", "portrait": "", "heard": false},
+  "system": {"name": "", "color": "#999999", "portrait": "", "heard": false}
+}

@@ -1,0 +1,67 @@
+{
+  "_comment": "ЧЕРНОВИК сценария. Двор, гаражи, Даня.",
+
+  "looks": {
+    "door": "Домой пока нельзя.",
+    "bench": "Лавочка. Здесь мы с Алисой сидели до темноты.",
+    "garage_grey": "Ржавый гараж. Замок висит.",
+    "garage_yellow": "Жёлтый гараж. «За жёлтым» — это про него?",
+    "lamp": "Фонарь гудит. Терпимо.",
+    "need_danya": "Сначала поздороваюсь с Даней.",
+    "umbrella_blocks": "Под зонтом брелка не видно. Дышать легче.",
+    "umbrella_misses": "Брелок всё равно мелькает перед глазами…"
+  },
+
+  "enter": {"start": "a", "nodes": {
+    "a": {"speaker": "mira_thought", "emotion": "neutral", "text": "Двор. Даня уже у гаражей. И опять крутит свой брелок…", "next": "b"},
+    "b": {"speaker": "system", "text": "Повторяющиеся движения тянут курсор к себе. Закрой их предметом: клик по предмету в инвентаре → клик по месту в мире.", "end": true}
+  }},
+
+  "danya": {"start": "a", "nodes": {
+    "a": {"speaker": "danya", "emotion": "surprised", "text": "О, Мира! Ты чего такая бледная?", "next": "b"},
+    "b": {"speaker": "danya", "emotion": "nervous", "text": "Я тут уже минут десять жду. Что случилось?", "next": "c"},
+    "c": {"emotion": "sad", "choices": [
+      {"text": "Алиса пропала. Мне нужна помощь.", "next": "d"},
+      {"text": "Алиса… кажется, с ней беда.", "next": "d"}
+    ]},
+    "d": {"speaker": "danya", "emotion": "sad", "text": "Пропала? Блин… Я видел её на той неделе с этим… Максом. Ему лет двадцать, наверное. На чёрной «Приоре».", "set": {"talked_danya": true}, "next": "e"},
+    "e": {"speaker": "danya", "emotion": "neutral", "text": "Он вечно у гаражей трётся. Может, там что-то найдём?", "next": "f"},
+    "f": {"speaker": "mira_thought", "emotion": "disgust", "text": "Кхм. Кхм-кхм. Он опять прочищает горло — всегда, когда волнуется. Сказать ему?..", "next": "g"},
+    "g": {"emotion": "sulky", "choices": [
+      {"text": "Даня… мне надо тебе кое-что сказать. Про звуки.", "next": "conf1",
+       "distorted": "Да хватит уже ХРИПЕТЬ, ты БЕСИШЬ!", "distorted_next": "snap1",
+       "distorted_set": {"rel": {"danya": -2}, "snapped_danya": true}},
+      {"text": "Ничего. Пошли к гаражам.", "next": "nc"}
+    ]},
+    "conf1": {"speaker": "mira", "emotion": "sad", "text": "Некоторые звуки… чавканье, шмыганье, когда кто-то прочищает горло… Меня от них будто током бьёт. Я не придумываю.", "next": "conf2"},
+    "conf2": {"speaker": "danya", "emotion": "surprised", "text": "Ой. Это я, да? Горло… Я даже не замечаю, что делаю это. Прости.", "events": [{"type": "stop_trigger", "id": "click"}], "set": {"confessed_to_danya": true, "rel": {"danya": 2}}, "next": "conf3"},
+    "conf3": {"speaker": "danya", "emotion": "warm", "text": "Я тебе верю. Слушай, кажется, для этого даже слово есть… Потом погуглим вместе.", "next": "conf4"},
+    "conf4": {"speaker": "mira_thought", "emotion": "smile_soft", "text": "Он поверил. Просто взял и поверил.", "end": true},
+    "snap1": {"speaker": "danya", "emotion": "sad", "text": "Э-э… ладно. Извини.", "events": [{"type": "pause_trigger", "id": "click", "seconds": 12}], "next": "snap2"},
+    "snap2": {"speaker": "mira_thought", "emotion": "crying", "text": "Зачем я так. Он же не виноват.", "end": true},
+    "nc": {"speaker": "danya", "emotion": "neutral", "text": "Ну, пошли.", "end": true}
+  }},
+
+  "danya_again": {"start": "a", "nodes": {
+    "a": {"branch": {"if": {"confessed_to_danya": true}, "then": "c1", "else": "b"}},
+    "c1": {"speaker": "danya", "emotion": "warm", "text": "Я рядом. Ищи — я покараулю.", "end": true},
+    "b": {"choices": [
+      {"text": "Ты не мог бы… не кхекать так?", "next": "b1"},
+      {"text": "Ничего.", "next": "b2"}
+    ]},
+    "b1": {"speaker": "danya", "emotion": "nervous", "text": "А? Кхм… ой. Сорри, это само. Постараюсь.", "events": [{"type": "pause_trigger", "id": "click", "seconds": 20}], "end": true},
+    "b2": {"speaker": "danya", "emotion": "smirk", "text": "Ты сегодня странная. Ну, то есть страннее обычного.", "end": true}
+  }},
+
+  "clue": {"start": "a", "nodes": {
+    "a": {"speaker": "mira_thought", "emotion": "panic", "text": "Зажигалка. На ней нацарапано «М.»… и маленький жёлтый зонтик. Это Алисин знак.", "next": "b"},
+    "b": {"speaker": "danya", "emotion": "neutral", "text": "«М.» — Макс. Это его, точно. Он с такой ходит.", "next": "c"},
+    "c": {"speaker": "mira", "emotion": "angry", "text": "Алиса оставила её здесь специально. Она хотела, чтобы я нашла.", "end": true}
+  }},
+
+  "meltdown": {"start": "a", "nodes": {
+    "a": {"speaker": "mira", "emotion": "rage", "text": "ПРЕКРАТИ! ПРЕКРАТИ ЭТО!", "auto": 1.8, "next": "b"},
+    "b": {"speaker": "danya", "emotion": "surprised", "text": "Мира?.. Я… я ничего не делал.", "auto": 2.0, "set": {"rel": {"danya": -2}, "snapped_danya": true}, "next": "c"},
+    "c": {"speaker": "mira_thought", "emotion": "crying", "text": "Он смотрит на меня, как на чужую.", "auto": 2.0, "end": true}
+  }}
+}

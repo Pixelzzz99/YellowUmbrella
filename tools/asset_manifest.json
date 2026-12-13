@@ -1,0 +1,59 @@
+[
+  {"op": "copy", "src": "res://Files/BG02_kitchen.png.png", "dst": "res://assets/bg/kitchen.png"},
+  {"op": "copy", "src": "res://Files/BG02_kitchen_underside.png", "dst": "res://assets/bg/kitchen_underside.png"},
+
+  {"op": "strip", "src": "res://Files/persons/mira_walk.png", "cols": 6, "rows": 1,
+   "pick": [0, 1, 2, 3, 4, 5], "dst_pattern": "res://assets/characters/mira_walk_%d.png",
+   "target_height": 640, "canvas": [440, 680]},
+  {"op": "strip", "src": "res://Files/persons/CH01_mira_ref.png", "cols": 4, "rows": 1,
+   "pick": [2], "dst_pattern": "res://assets/characters/mira_idle.png",
+   "target_height": 640, "canvas": [440, 680]},
+
+  {"op": "grid", "src": "res://Files/persons/Mira_emotions.png", "cols": 3, "rows": 2,
+   "names": ["mira_neutral", "mira_angry", "mira_disgust", "mira_panic", "mira_smile_soft", "mira_exhausted"],
+   "dst_dir": "res://assets/portraits/"},
+  {"op": "grid", "src": "res://Files/persons/mira_emotions_2.png", "cols": 3, "rows": 2,
+   "names": ["mira_smile", "mira_rage", "mira_sulky", "mira_sad", "mira_crying", "mira_numb"],
+   "dst_dir": "res://assets/portraits/"},
+  {"op": "grid", "src": "res://Files/persons/emotions.png", "cols": 2, "rows": 1,
+   "names": ["mira_panic_closeup", "mira_relief"],
+   "dst_dir": "res://assets/portraits/"},
+
+  {"op": "copy", "src": "res://Files/BG03_room.png", "dst": "res://assets/bg/room.png"},
+  {"op": "copy", "src": "res://Files/BG03_room_underside.png", "dst": "res://assets/bg/room_underside.png"},
+  {"op": "copy", "src": "res://Files/BG04_yard.png", "dst": "res://assets/bg/yard.png"},
+  {"op": "copy", "src": "res://Files/BG04_yard_underside.png", "dst": "res://assets/bg/yard_underside.png", "size": [1857, 847]},
+
+  {"op": "strip", "src": "res://Files/persons/aunt_idle.png", "cols": 1, "rows": 1, "pick": [0],
+   "dst_pattern": "res://assets/characters/aunt_idle.png", "target_height": 640, "canvas": [440, 680]},
+  {"op": "strip", "src": "res://Files/persons/uncle_idle.png", "cols": 1, "rows": 1, "pick": [0],
+   "dst_pattern": "res://assets/characters/uncle_idle.png", "target_height": 640, "canvas": [440, 680]},
+  {"op": "strip", "src": "res://Files/persons/danya_idle.png", "cols": 1, "rows": 1, "pick": [0],
+   "dst_pattern": "res://assets/characters/danya_idle.png", "target_height": 640, "canvas": [440, 680]},
+
+  {"op": "grid", "src": "res://Files/persons/aunt_emotions.png", "cols": 3, "rows": 2,
+   "names": ["aunt_neutral", "aunt_smile", "aunt_worried", "aunt_annoyed", "aunt_disappointed", "aunt_sipping"],
+   "dst_dir": "res://assets/portraits/"},
+  {"op": "grid", "src": "res://Files/persons/uncle_emotions.png", "cols": 3, "rows": 2,
+   "names": ["uncle_neutral", "uncle_laughing", "uncle_chewing", "uncle_annoyed", "uncle_angry", "uncle_smug"],
+   "dst_dir": "res://assets/portraits/"},
+  {"op": "grid", "src": "res://Files/persons/danya_emotions.png", "cols": 3, "rows": 2,
+   "names": ["danya_neutral", "danya_nervous", "danya_surprised", "danya_smirk", "danya_sad", "danya_warm"],
+   "dst_dir": "res://assets/portraits/"},
+
+  {"op": "item", "src": "res://Files/items/umbrella_closed.png", "dst": "res://assets/items/umbrella_closed.png", "max_size": 600},
+  {"op": "item", "src": "res://Files/items/umbrella_open.png", "dst": "res://assets/items/umbrella_open.png", "max_size": 600},
+
+  {"op": "strip", "src": "res://Files/aunt_sit.png", "cols": 1, "rows": 1, "pick": [0],
+   "dst_pattern": "res://assets/characters/aunt_sit.png", "target_height": 460, "canvas": [440, 680]},
+  {"op": "strip", "src": "res://Files/persons/CH03_uncle_ref.png.import.png", "cols": 1, "rows": 1, "pick": [0],
+   "dst_pattern": "res://assets/characters/uncle_sit.png", "target_height": 460, "canvas": [440, 680]},
+  {"op": "strip", "src": "res://Files/persons/mira_sit.png", "cols": 1, "rows": 1, "pick": [0],
+   "dst_pattern": "res://assets/characters/mira_sit.png", "target_height": 460, "canvas": [440, 680]},
+
+  {"op": "item", "src": "res://Files/items/keychain.png", "dst": "res://assets/items/keychain.png", "max_size": 240},
+  {"op": "item", "src": "res://Files/items/lighter.png", "dst": "res://assets/items/lighter.png", "max_size": 240},
+  {"op": "item", "src": "res://Files/items/icon_umbrella.png", "dst": "res://assets/items/icon_umbrella.png", "max_size": 160},
+  {"op": "item", "src": "res://Files/items/icon_lighter.png", "dst": "res://assets/items/icon_lighter.png", "max_size": 160},
+  {"op": "item", "src": "res://Files/items/cassette_player.png", "dst": "res://assets/items/cassette_player.png", "max_size": 200}
+]
