@@ -66,6 +66,19 @@ func _ready() -> void:
 	again.add_theme_font_size_override("font_size", 28)
 	again.pressed.connect(func(): SceneRouter.goto("start_menu"))
 	box.add_child(again)
+	if s.get_flag("chapter1_done") and not s.get_flag("yard_done"):
+		box.add_child(_end_button("Дальше: двор (начало Главы 2, черновик)", func(): SceneRouter.goto("yard")))
+	box.add_child(_end_button("Выйти из игры", Settings.quit_game))
+
+
+func _end_button(text: String, cb: Callable) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.custom_minimum_size = Vector2(360, 64)
+	b.focus_mode = Control.FOCUS_NONE
+	b.add_theme_font_size_override("font_size", 28)
+	b.pressed.connect(cb)
+	return b
 
 
 func _label(parent: Control, text: String, size: int, col := Color(0.95, 0.92, 0.85), wrap := false) -> void:

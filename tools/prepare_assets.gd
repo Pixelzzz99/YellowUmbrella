@@ -24,6 +24,7 @@ func _init() -> void:
 			"copy": _op_copy(entry)
 			"grid": _op_grid(entry)
 			"strip": _op_strip(entry)
+			"patch": _op_patch(entry)
 			"item": _op_item(entry)
 			_: push_error("Неизвестная операция: %s" % entry.op)
 		print("[assets] %s %s — %d мс" % [entry.op, entry.src, Time.get_ticks_msec() - t0])
@@ -54,6 +55,25 @@ func _op_copy(e: Dictionary) -> void:
 	if e.has("size"):
 		img.resize(int(e.size[0]), int(e.size[1]), Image.INTERPOLATE_LANCZOS)
 	_save(img, e.dst)
+
+
+## Заплатка фона: прямоугольник "rect" [x, y, w, h] из отредактированной копии фона
+## с мягкими краями "feather" px — кладётся поверх фона, когда вещь забрали.
+func _op_patch(e: Dictionary) -> void:
+	var img := _load(e.src)
+	if img == null:
+		return
+	img.convert(Image.FORMAT_RGBA8)
+	var r := Rect2i(int(e.rect[0]), int(e.rect[1]), int(e.rect[2]), int(e.rect[3]))
+	var out := img.get_region(r)
+	var f := float(e.get("feather", 12))
+	for y in r.size.y:
+		for x in r.size.x:
+			var d := minf(minf(x, r.size.x - 1 - x), minf(y, r.size.y - 1 - y))
+			var c := out.get_pixel(x, y)
+			c.a = smoothstep(0.0, f, d)
+			out.set_pixel(x, y, c)
+	_save(out, e.dst)
 
 
 ## Отдельный предмет: прозрачность, обрезка по содержимому, ограничение размера.

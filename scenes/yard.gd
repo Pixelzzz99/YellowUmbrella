@@ -120,6 +120,7 @@ func on_dialogue_event(ev: Dictionary) -> void:
 
 func on_dialogue_finished(id: String) -> void:
 	if id == "yard/clue":
+		GameState.set_flag("yard_done")
 		SceneRouter.goto("ending")
 
 

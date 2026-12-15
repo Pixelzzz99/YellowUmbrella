@@ -1,8 +1,9 @@
-## Пауза (Esc): продолжить, Бережный режим, громкость, выход в меню.
+## Пауза (Esc): продолжить, Бережный режим, громкость, полный экран, выход в меню / из игры.
 extends CanvasLayer
 
 var _root: Control
 var _care_btn: Button
+var _fs_btn: Button
 var _vol: HSlider
 
 
@@ -35,7 +36,10 @@ func _ready() -> void:
 	_vol.step = 0.05
 	_vol.value_changed.connect(Settings.set_volume)
 	box.add_child(_vol)
+	_fs_btn = _button("", func(): Settings.set_fullscreen(not Settings.fullscreen); _refresh())
+	box.add_child(_fs_btn)
 	box.add_child(_button("В главное меню", _to_menu))
+	box.add_child(_button("Выйти из игры", Settings.quit_game))
 	_root.visible = false
 
 
@@ -67,6 +71,7 @@ func close() -> void:
 
 func _refresh() -> void:
 	_care_btn.text = "Бережный режим: " + ("ВКЛ" if Settings.care_mode else "выкл")
+	_fs_btn.text = "Полный экран: " + ("ВКЛ" if Settings.fullscreen else "выкл") + "  (F11)"
 
 
 func _toggle_care() -> void:

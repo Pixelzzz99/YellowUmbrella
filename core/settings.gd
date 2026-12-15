@@ -7,6 +7,7 @@ const PATH := "user://settings.cfg"
 
 var care_mode := false
 var master_volume := 0.8
+var fullscreen := true
 
 
 func _ready() -> void:
@@ -15,6 +16,7 @@ func _ready() -> void:
 	_setup_font()
 	load_settings()
 	apply()
+	apply_window()
 	# На macOS имя проекта латинское (кириллица в именах файлов ломает подпись .app) —
 	# русское название окна выставляем сами.
 	DisplayServer.window_set_title("Тихий час — демо")
@@ -24,6 +26,36 @@ func set_care_mode(on: bool) -> void:
 	care_mode = on
 	save_settings()
 	changed.emit()
+
+
+func set_fullscreen(on: bool) -> void:
+	fullscreen = on
+	apply_window()
+	save_settings()
+	changed.emit()
+
+
+## Тестовые прогоны (-s script) окно не трогают — иначе скриншот-тест разворачивает экран.
+func apply_window() -> void:
+	var args := OS.get_cmdline_args()
+	if DisplayServer.get_name() == "headless" or "-s" in args or "--script" in args:
+		return
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)
+
+
+## Нормальный выход: сохранить настройки и закрыть игру.
+func quit_game() -> void:
+	save_settings()
+	get_tree().quit()
+
+
+## F11 или Alt/Cmd+Enter — переключить полноэкранный режим из любого места.
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		var k: Key = event.physical_keycode
+		if k == KEY_F11 or (k == KEY_ENTER and (event.alt_pressed or event.meta_pressed)):
+			set_fullscreen(not fullscreen)
+			get_viewport().set_input_as_handled()
 
 
 func set_volume(v: float) -> void:
@@ -42,12 +74,14 @@ func load_settings() -> void:
 	if cfg.load(PATH) == OK:
 		care_mode = cfg.get_value("audio", "care_mode", false)
 		master_volume = cfg.get_value("audio", "volume", 0.8)
+		fullscreen = cfg.get_value("video", "fullscreen", true)
 
 
 func save_settings() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("audio", "care_mode", care_mode)
 	cfg.set_value("audio", "volume", master_volume)
+	cfg.set_value("video", "fullscreen", fullscreen)
 	cfg.save(PATH)
 
 

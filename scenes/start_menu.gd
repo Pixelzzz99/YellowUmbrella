@@ -96,8 +96,9 @@ func _build_menu() -> void:
 	_start_btn = _button("Начать", _begin)
 	_start_btn.disabled = true
 	_menu.add_child(_start_btn)
+	_menu.add_child(_button("Выйти из игры", Settings.quit_game))
 	var hint := Label.new()
-	hint.text = "ЛКМ — идти/действовать · ПРОБЕЛ/ПКМ (держать) — Маска · E — плеер · Q — инвентарь · TAB — блокнот · ESC — пауза"
+	hint.text = "ЛКМ — идти/действовать · ПРОБЕЛ/ПКМ (держать) — Маска · E — плеер · Q — инвентарь · TAB — блокнот · ESC — пауза · F11 — полный экран"
 	hint.add_theme_font_size_override("font_size", 20)
 	hint.add_theme_color_override("font_color", Color(1, 1, 1, 0.45))
 	_menu.add_child(hint)

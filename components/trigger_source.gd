@@ -10,6 +10,11 @@ var radius := 0.0              # 0 — слышно во всей комнате
 var interval := Vector2(1.5, 3.0)
 var active := false
 var visual: GameCharacter      # кого «деформировать» при звуке
+var volume_db := 0.0:          # громкость проигрывания (через стену — тише)
+	set(v):
+		volume_db = v
+		if _player:
+			_player.volume_db = v
 var continuous := false        # фоновый звук (тиканье): кормит Шкалу всё время, пока active
 var sound_id := ""             # звук; по умолчанию = trigger_id
 var sound_pool: Array[String] = []   # случайный звук на каждое срабатывание (чавк/сёрб/дзинь)
@@ -38,6 +43,7 @@ func _ready() -> void:
 	_player.bus = "Triggers"
 	_player.max_distance = 4000.0
 	_player.attenuation = 0.6
+	_player.volume_db = volume_db
 	add_child(_player)
 	AudioDirector.register(self)
 

@@ -16,11 +16,13 @@ const TABLE_EDGE := 300.0       # передний край столешницы
 const TABLE_FLOOR := 790.0      # низ ножек
 const STOOL_SEAT := 60.0        # середина сиденья табурета
 const STOOL_FLOOR := 600.0
+const STOOL_FRONT := 145.0      # низ переднего края сиденья: выше — сиденье, ниже — ножки
 const WORDS := {"chew": ["ЧАВК!", "ХЛЮП!"], "slurp": ["СЁРБ!", "ХЛЮП!"], "clink": ["ДЗИНЬ!"]}
 
 var aunt: GameCharacter
 var mira_seat := Vector2.ZERO   # куда сажать Миру (мир)
 var table_rect := Rect2()       # клеёнка стола (мир)
+var _mira_stool_legs: Sprite2D  # ножки табурета Миры: поверх её голеней, пока она сидит
 var uncle: GameCharacter
 var chew: TriggerSource
 var tsk: TriggerSource
@@ -73,6 +75,7 @@ func _setup() -> void:
 	wall_drip = add_trigger("wall_drip", wall, Vector2.ZERO, 3.0, 0.0, Vector2(1.6, 2.6))
 	wall_drip.sound_id = "drip"
 	wall_drip.rings = false
+	wall_drip.volume_db = -14.0   # глухо, через стену
 	wall_drip.factor = 0.5 if GameState.get_flag("faucet_rag") else 1.0
 
 	spawn_player(img(300, 650), 1)
@@ -145,7 +148,14 @@ func _layout() -> void:
 	var mira_feet: Vector2 = GameCharacter.SIT_FEET.mira
 	var mira_anchor: Vector2 = GameCharacter.SIT_ANCHORS.mira
 	mira_seat = Vector2(img(TABLE_CX, 0).x - 55 * km, mira_floor - (mira_feet.y - mira_anchor.y) * km)
-	_stool(mira_seat + Vector2(-10, 0), mira_floor, 1)
+	var parts := _stool(mira_seat + Vector2(25 * km, 0), mira_floor, 1, true)
+	_mira_stool_legs = parts[1]
+
+
+## Мира сидит спиной к зрителю: табурет между ней и камерой — ножки закрывают её голени.
+func _mira_stool_front(on: bool) -> void:
+	if _mira_stool_legs:
+		_mira_stool_legs.z_index = 3 if on else 1
 
 
 func _table_part(tex: Texture2D, k: float, at: Vector2, region: Rect2, z: int) -> void:
@@ -161,17 +171,27 @@ func _table_part(tex: Texture2D, k: float, at: Vector2, region: Rect2, z: int) -
 	add_child(sp)
 
 
-func _stool(seat: Vector2, floor_y: float, z: int) -> void:
+## Табурет сиденьем в точку seat, ножками на пол. split — сиденье и ножки отдельными спрайтами.
+func _stool(seat: Vector2, floor_y: float, z: int, split := false) -> Array:
 	var tex := AssetLoader.texture("props/kitchen_stool.png")
 	var k := (floor_y - seat.y) / (STOOL_FLOOR - STOOL_SEAT)
-	var sp := Sprite2D.new()
-	sp.texture = tex
-	sp.centered = false
-	sp.scale = Vector2(k, k)
-	sp.position = Vector2(seat.x - tex.get_width() * k / 2.0, seat.y - STOOL_SEAT * k)
-	sp.z_index = z
-	sp.add_to_group("tinted")
-	add_child(sp)
+	var top_left := Vector2(seat.x - tex.get_width() * k / 2.0, seat.y - STOOL_SEAT * k)
+	var regions := [Rect2(0, 0, tex.get_width(), STOOL_FRONT), Rect2(0, STOOL_FRONT, tex.get_width(), tex.get_height() - STOOL_FRONT)] \
+		if split else [Rect2(Vector2.ZERO, tex.get_size())]
+	var out := []
+	for r: Rect2 in regions:
+		var sp := Sprite2D.new()
+		sp.texture = tex
+		sp.centered = false
+		sp.region_enabled = true
+		sp.region_rect = r
+		sp.scale = Vector2(k, k)
+		sp.position = top_left + Vector2(0, r.position.y * k)
+		sp.z_index = z
+		sp.add_to_group("tinted")
+		add_child(sp)
+		out.append(sp)
+	return out
 
 
 func _body_rect(c: GameCharacter) -> Rect2:
@@ -189,8 +209,6 @@ func _mouth(c: GameCharacter, canvas_pt: Vector2, fallback: Vector2) -> Vector2:
 
 
 func _start() -> void:
-	if not GameState.get_flag("FaucetFixed"):
-		wall_drip.start()
 	if not GameState.get_flag("dinner_done") and not GameState.get_flag("kitchen_intro"):
 		GameState.set_flag("kitchen_intro")
 		DialogueManager.start("kitchen/intro")
@@ -233,7 +251,11 @@ func _on_seat(item: String) -> void:
 	player.facing = 1
 	player.sit_scale = 1.1
 	player.position = mira_seat
+	_mira_stool_front(true)
 	plate_magnet.active = true
+	# Кран из ванной слышно через стену — только за столом, когда в кухне стихло (§5.1).
+	if not GameState.get_flag("FaucetFixed"):
+		wall_drip.start()
 	for h in hotspots:
 		h.enabled = false
 	DialogueManager.start("kitchen/dinner")
@@ -309,8 +331,10 @@ func _end_dinner(meltdown: bool) -> void:
 	_demand.visible = false
 	chew.stop()
 	tsk.stop()
+	wall_drip.stop()
 	plate_magnet.active = false
 	player.seated = false
+	_mira_stool_front(false)
 	player.position = Vector2(mira_seat.x, img(0, 640).y)
 	var outcome := Chapter1Rules.dinner_outcome(GameState.get_flag("red_reply"), meltdown,
 		GameState.get_flag("kept_headphones"))

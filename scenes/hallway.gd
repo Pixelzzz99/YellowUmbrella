@@ -4,6 +4,10 @@
 extends Location
 
 var uncle: GameCharacter
+## Ключи нарисованы на фоне: когда Мира их взяла — поверх кладём заплатку с пустым крючком.
+const KEYS_PATCH := Rect2(575, 280, 95, 170)   # px фона, как "rect" в asset_manifest.json
+var _keys_patch: Texture2D = AssetLoader.texture("bg/hallway_nokeys_patch.png")
+var _keys_patch_under: Texture2D = AssetLoader.texture("bg/hallway_underside_nokeys_patch.png")
 
 
 func _init() -> void:
@@ -105,6 +109,7 @@ func _on_rack(item: String) -> void:
 			DialogueManager.start("hallway/uncle_guard")
 		_:
 			GameState.add_item("keys")
+			GameState.set_flag("keys_taken")
 			DialogueManager.start("hallway/keys")
 
 
@@ -140,3 +145,13 @@ func on_dialogue_finished(id: String) -> void:
 		"hallway/exit":
 			GameState.set_flag("chapter1_done")
 			SceneRouter.goto("ending")
+
+
+func draw_decor(c: CanvasItem) -> void:
+	if not GameState.has_item("keys") and not GameState.get_flag("keys_taken"):
+		return
+	var r := img_rect(KEYS_PATCH.position.x, KEYS_PATCH.position.y, KEYS_PATCH.end.x, KEYS_PATCH.end.y)
+	if _keys_patch:
+		c.draw_texture_rect(_keys_patch, r, false)
+	if _keys_patch_under and Meltdown.underside > 0.01:
+		c.draw_texture_rect(_keys_patch_under, r, false, Color(1, 1, 1, Meltdown.underside))

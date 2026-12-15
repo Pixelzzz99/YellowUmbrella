@@ -84,6 +84,12 @@ func _run() -> void:
 	gs.set_flag("dinner_outcome", "B2")
 	h = await _scene("res://scenes/hallway.tscn", "kitchen")
 	await _shot("c7_hallway_uncle")
+	h.uncle.walking = true
+	gs.set_flag("keys_taken")
+	await _wait(0.35)
+	await _shot("c7b_uncle_walk_keys_taken")
+	h.uncle.walking = false
+	gs.set_flag("keys_taken", false)
 	h._on_fusebox("flashlight")
 	await _wait(0.6)
 	root.get_node("VCursor").set_process(false)
