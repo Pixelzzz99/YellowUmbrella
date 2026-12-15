@@ -18,7 +18,11 @@ var facing := 1
 var seated := false
 var walking := false
 var pulse := 0.0            # «деформация» при триггере (0..1)
-var sit_anchor := Vector2(150, 525)   # точка сиденья на холсте <id>_sit.png (лицом вправо)
+## Точка сиденья (низ ягодиц) на холсте <id>_sit.png 640×680, персонаж смотрит вправо.
+const SIT_ANCHORS := {"aunt": Vector2(285, 522), "uncle": Vector2(215, 515), "mira": Vector2(255, 518)}
+var sit_anchor := Vector2(285, 520)
+const SIT_FEET := {"aunt": Vector2(400, 665), "uncle": Vector2(345, 660), "mira": Vector2(355, 662)}
+var sit_feet := Vector2(360, 662)       # центр ступней сидя — для тени
 var sit_scale := 1.0                  # масштаб сидячего спрайта относительно стоячего
 
 var _idle: Texture2D
@@ -29,6 +33,8 @@ var _time := 0.0
 
 
 func setup(id: String, name_: String, col: Color, h: float) -> GameCharacter:
+	sit_anchor = SIT_ANCHORS.get(id, sit_anchor)
+	sit_feet = SIT_FEET.get(id, sit_feet)
 	char_id = id
 	display_name = name_
 	color = col
@@ -73,7 +79,7 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(facing * (2.0 - wob), wob))
 	if seated and _sit:
 		var k := h / FIG_H * sit_scale
-		draw_texture_rect(_sit, Rect2(-sit_anchor * k, FRAME_SIZE * k), false)
+		draw_texture_rect(_sit, Rect2(-sit_anchor * k, _sit.get_size() * k), false)   # холст сидя шире (640)
 		draw_set_transform(Vector2.ZERO)
 		return
 	var tex: Texture2D = _idle
@@ -129,7 +135,7 @@ func _draw_shadow(h: float) -> void:
 	var w := h * 0.17
 	if seated and _sit:
 		var k := h / FIG_H * sit_scale
-		var d := (FEET - sit_anchor) * k
+		var d := (sit_feet - sit_anchor) * k
 		at = Vector2(d.x * facing, d.y)
 		w = h * 0.2
 	elif seated:

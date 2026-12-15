@@ -2,11 +2,11 @@
   {"op": "copy", "src": "res://Files/BG02_kitchen.png.png", "dst": "res://assets/bg/kitchen.png"},
   {"op": "copy", "src": "res://Files/BG02_kitchen_underside.png", "dst": "res://assets/bg/kitchen_underside.png"},
 
-  {"op": "strip", "src": "res://Files/persons/mira_walk.png", "cols": 6, "rows": 1,
+  {"op": "strip", "src": "res://Files/persons/v2/mira_walk.png", "cols": 6, "rows": 1,
    "pick": [0, 1, 2, 3, 4, 5], "dst_pattern": "res://assets/characters/mira_walk_%d.png",
    "target_height": 640, "canvas": [440, 680]},
-  {"op": "strip", "src": "res://Files/persons/CH01_mira_ref.png", "cols": 4, "rows": 1,
-   "pick": [2], "dst_pattern": "res://assets/characters/mira_idle.png",
+  {"op": "strip", "src": "res://Files/persons/v2/mira_idle.png", "cols": 1, "rows": 1,
+   "pick": [0], "dst_pattern": "res://assets/characters/mira_idle.png",
    "target_height": 640, "canvas": [440, 680]},
 
   {"op": "grid", "src": "res://Files/persons/Mira_emotions.png", "cols": 3, "rows": 2,
@@ -26,9 +26,9 @@
 
   {"op": "strip", "src": "res://Files/persons/aunt_idle.png", "cols": 1, "rows": 1, "pick": [0],
    "dst_pattern": "res://assets/characters/aunt_idle.png", "target_height": 640, "canvas": [440, 680]},
-  {"op": "strip", "src": "res://Files/persons/uncle_idle.png", "cols": 1, "rows": 1, "pick": [0],
+  {"op": "strip", "src": "res://Files/persons/v2/uncle_idle.png", "cols": 1, "rows": 1, "pick": [0],
    "dst_pattern": "res://assets/characters/uncle_idle.png", "target_height": 640, "canvas": [440, 680]},
-  {"op": "strip", "src": "res://Files/persons/danya_idle.png", "cols": 1, "rows": 1, "pick": [0],
+  {"op": "strip", "src": "res://Files/persons/v2/danya_idle.png", "cols": 1, "rows": 1, "pick": [0],
    "dst_pattern": "res://assets/characters/danya_idle.png", "target_height": 640, "canvas": [440, 680]},
 
   {"op": "grid", "src": "res://Files/persons/aunt_emotions.png", "cols": 3, "rows": 2,
@@ -44,12 +44,12 @@
   {"op": "item", "src": "res://Files/items/umbrella_closed.png", "dst": "res://assets/items/umbrella_closed.png", "max_size": 600},
   {"op": "item", "src": "res://Files/items/umbrella_open.png", "dst": "res://assets/items/umbrella_open.png", "max_size": 600},
 
-  {"op": "strip", "src": "res://Files/aunt_sit.png", "cols": 1, "rows": 1, "pick": [0],
-   "dst_pattern": "res://assets/characters/aunt_sit.png", "target_height": 460, "canvas": [440, 680]},
-  {"op": "strip", "src": "res://Files/persons/CH03_uncle_ref.png.import.png", "cols": 1, "rows": 1, "pick": [0],
-   "dst_pattern": "res://assets/characters/uncle_sit.png", "target_height": 460, "canvas": [440, 680]},
-  {"op": "strip", "src": "res://Files/persons/mira_sit.png", "cols": 1, "rows": 1, "pick": [0],
-   "dst_pattern": "res://assets/characters/mira_sit.png", "target_height": 460, "canvas": [440, 680]},
+  {"op": "strip", "src": "res://Files/persons/v2/aunt_sit.png", "cols": 1, "rows": 1, "pick": [0],
+   "dst_pattern": "res://assets/characters/aunt_sit.png", "target_height": 460, "canvas": [640, 680]},
+  {"op": "strip", "src": "res://Files/persons/v2/uncle_sit.png", "cols": 1, "rows": 1, "pick": [0],
+   "dst_pattern": "res://assets/characters/uncle_sit.png", "target_height": 460, "canvas": [640, 680]},
+  {"op": "strip", "src": "res://Files/persons/v2/mira_sit.png", "cols": 1, "rows": 1, "pick": [0],
+   "dst_pattern": "res://assets/characters/mira_sit.png", "target_height": 460, "canvas": [640, 680]},
 
   {"op": "item", "src": "res://Files/items/keychain.png", "dst": "res://assets/items/keychain.png", "max_size": 240},
   {"op": "item", "src": "res://Files/items/lighter.png", "dst": "res://assets/items/lighter.png", "max_size": 240},

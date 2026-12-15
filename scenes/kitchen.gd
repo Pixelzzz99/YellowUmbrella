@@ -39,9 +39,8 @@ func _setup() -> void:
 	if not done:
 		uncle = add_character("uncle", "Дядя Олег", Color("7a6150"), img(1420, SEAT_Y), 660.0, true)
 		uncle.facing = -1
-		uncle.sit_anchor = Vector2(90, 530)
 		# Кольца звука — у рта. Звук каждый раз свой: чавк, сёрб, ложкой о тарелку.
-		chew = add_trigger("chew", uncle, _mouth(uncle, Vector2(280, 295), Vector2(0, -255)), 16.0, 1600.0, Vector2(1.5, 2.2))
+		chew = add_trigger("chew", uncle, _mouth(uncle, Vector2(372, 288), Vector2(0, -255)), 16.0, 1600.0, Vector2(1.5, 2.2))
 		chew.sound_pool = ["chew", "chew", "slurp", "clink"]
 		plate_magnet = MisokinesisSource.new()
 		plate_magnet.position = img(1310, 470)
@@ -52,7 +51,7 @@ func _setup() -> void:
 		plate_magnet.in_dialogue = true
 		plate_magnet.active = false
 		add_child(plate_magnet)
-	tsk = add_trigger("tsk", aunt, _mouth(aunt, Vector2(265, 270), Vector2(0, -235)), 4.0, 1600.0, Vector2(4.0, 7.0))
+	tsk = add_trigger("tsk", aunt, _mouth(aunt, Vector2(368, 282), Vector2(0, -235)), 4.0, 1600.0, Vector2(4.0, 7.0))
 	# Кран из ванной слышно через стену (слабый фоновый триггер), тряпка — вдвое тише.
 	var wall := Node2D.new()
 	wall.position = img(20, 300)

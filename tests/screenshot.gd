@@ -104,6 +104,9 @@ func _run() -> void:
 	k._on_seat("")
 	await _wait(0.3)
 	dm.abort()
+	md.model.level = 5.0
+	await _wait(0.6)
+	await _shot("c10b_dinner_calm")
 	k.chew.start()
 	md.model.level = 72.0
 	dm.start("kitchen/dinner")
