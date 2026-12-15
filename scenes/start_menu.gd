@@ -11,7 +11,7 @@ var _intro_lines := [
 	"Мне четырнадцать. Я живу у тёти Леры и дяди Олега.",
 	"Некоторые звуки для меня — как гвоздь по стеклу. Чавканье. Прихлёбывание. Щелчки.",
 	"Тётя говорит, это придурь. Я не знаю, как это называется.",
-	"Знала только Алиса. А Алиса не отвечает уже три дня.",
+	"Знала только Алиса. А Алиса второй день не отвечает.",
 ]
 var _intro_i := -1
 
@@ -97,7 +97,7 @@ func _build_menu() -> void:
 	_start_btn.disabled = true
 	_menu.add_child(_start_btn)
 	var hint := Label.new()
-	hint.text = "ЛКМ — идти/действовать · ПРОБЕЛ/ПКМ (держать) — Маска · TAB — Кассета · ESC — пауза"
+	hint.text = "ЛКМ — идти/действовать · ПРОБЕЛ/ПКМ (держать) — Маска · E — плеер · Q — инвентарь · TAB — блокнот · ESC — пауза"
 	hint.add_theme_font_size_override("font_size", 20)
 	hint.add_theme_color_override("font_color", Color(1, 1, 1, 0.45))
 	_menu.add_child(hint)
@@ -132,7 +132,7 @@ func _begin() -> void:
 	if not _chosen:
 		return
 	GameState.reset()
-	Meltdown.reset()
+	Meltdown.reset(Chapter1Rules.START_OVERLOAD)
 	_menu.visible = false
 	_intro.visible = true
 	_next_intro()
@@ -141,7 +141,7 @@ func _begin() -> void:
 func _next_intro() -> void:
 	_intro_i += 1
 	if _intro_i >= _intro_lines.size():
-		SceneRouter.goto("kitchen")
+		SceneRouter.goto("room")
 		return
 	_intro.text = _intro_lines[_intro_i]
 	_intro.modulate.a = 0.0

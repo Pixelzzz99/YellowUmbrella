@@ -1,51 +1,115 @@
 {
-  "_comment": "ЧЕРНОВИК сценария. Комната Миры.",
+  "_comment": "Глава 1. Комната Миры (стартовая). См. docs/chapter-1-design.md §4.1.",
 
   "looks": {
-    "window": "Двор. Гаражи. Фонарь мигает — раз, два, раз, два. Не смотреть.",
-    "wall": "За стеной дядя шмыгает носом. Всегда. Каждый вечер.",
-    "poster": "Старый плакат. Алиса подарила на день рождения.",
-    "desk": "Кассеты, наушники, лампа. Мой бункер. Здесь хотя бы тихо — почти.",
-    "drawer_empty": "Пусто. Только фантики.",
-    "bed_rested": "Не хочется лежать. Надо что-то делать.",
-    "door_locked": "Сначала надо понять, что с Алисой. Телефон на столе.",
-    "phone_done": "Голосовое Алисы. «…у гаражей. За жёлтым…»",
-    "batteries": "Запасные батарейки для плеера! Ещё минута тишины.",
-    "umbrella": "Жёлтый зонт. Алиса подарила. «Под ним как в домике», — говорила она."
+    "desk": "Кассеты, наушники, лампа. Мой бункер. Здесь почти тихо.",
+    "umbrella": "Жёлтый зонтик. Алиса подарила. «Под ним как в домике», — говорила она.",
+    "photo": "Мы с Алисой. На обороте её почерком: «14 июля». Её день рождения. Она единственная, кто ел рядом со мной тихо — специально.",
+    "photo_fade": "Фото выцветает. Чёрно-белое. Как будто её уже нет. «14 июля»… Нет. Не думать.",
+    "poster_done": "«Стервы». Тот концерт был самым громким вечером в моей жизни — и самым счастливым.",
+    "window_done": "Дождь. Окна у Алисы так и не загорелись.",
+    "window_phones": "В наушниках дождя не слышно. Только шум. И тёмные окна напротив.",
+    "bed_used": "Больше не уснуть. Надо что-то делать.",
+    "box_open": "Шкатулка пустая. Фенька и записка у меня.",
+    "nightstand_empty": "В тумбочке только фантики и старые батарейки, совсем мёртвые.",
+    "flashlight": "Фонарик. Работает. Пригодится — в прихожей вечно перегорает лампочка.",
+    "alarm_done": "Будильник молчит. Наконец-то.",
+    "alarm_broken": "Осколки. Батарейки укатились под плинтус. Не достать.",
+    "batteries": "Вытащила батарейки. Тиканье стихло. Можно поставить их в плеер.",
+    "door_leave": "В прихожую.",
+    "phone_off": "Телефон потом."
   },
 
   "enter": {"start": "a", "nodes": {
-    "a": {"branch": {"if": {"meltdown_at_dinner": true}, "then": "m", "else": "ok"}},
-    "m": {"speaker": "mira_thought", "emotion": "crying", "text": "Опять сорвалась. Они смотрели на меня, как на чудовище. Может, я и есть чудовище?", "next": "m2"},
-    "m2": {"speaker": "system", "text": "После Срыва Мира чувствует «Чувство вины»: максимум Выносливости снижен до конца демо. Восстановить Выносливость можно только в Тихих зонах — например, на кровати.", "end": true},
-    "ok": {"speaker": "mira_thought", "emotion": "exhausted", "text": "Досидела. Руки до сих пор дрожат.", "end": true}
+    "a": {"speaker": "mira_thought", "emotion": "exhausted", "text": "Второй день. Алиса не пришла в школу и не отвечает. Её родители говорят: «нагуляется — вернётся».", "next": "b"},
+    "b": {"speaker": "mira_thought", "emotion": "sad", "text": "Я не верю. Пойду к её дому сама. Ключи от нашей двери висят в прихожей.", "next": "c"},
+    "c": {"speaker": "mira_thought", "emotion": "disgust", "text": "Будильник тикает. Тик. Тик. Тик. Как будто стучит прямо в висок.", "next": "d"},
+    "d": {"speaker": "system", "text": "ЛКМ — идти и действовать. E — плеер с белым шумом. Пробел/ПКМ (держать) — Маска при людях. Q — инвентарь, Tab — блокнот.", "end": true}
   }},
 
-  "rest": {"start": "a", "nodes": {
+  "bed": {"start": "a", "nodes": {
     "a": {"speaker": "mira_thought", "emotion": "exhausted", "text": "Полежала, уткнувшись в подушку. Стало чуть легче.", "end": true}
   }},
 
-  "phone": {"start": "a", "nodes": {
-    "a": {"speaker": "phone", "text": "3 непрочитанных сообщения.", "next": "b"},
-    "b": {"branch": {"if": {"alisa_missing_heard": true}, "then": "c", "else": "m1"}},
-    "m1": {"speaker": "mother", "text": "«Мира, Алиса у тебя? Не отвечает со вторника. Позвони, пожалуйста.»", "set": {"alisa_missing_known": true}, "next": "m2"},
-    "m2": {"speaker": "mira_thought", "emotion": "panic", "text": "Со вторника?.. Это же три дня.", "next": "c"},
-    "c": {"speaker": "alisa", "text": "«если я не отвечу — послушай голосовое. оно битое, но ты разберёшь»", "next": "d"},
-    "d": {"speaker": "mira_thought", "emotion": "neutral", "text": "Голосовое всё шипит. Надо вытащить её голос из шума.", "end": true}
+  "window": {"start": "a", "nodes": {
+    "a": {"speaker": "mira_thought", "emotion": "smile_soft", "text": "Дождь по жести. Ровный, мягкий. Этот звук не режет.", "events": [{"type": "meter", "value": -5}], "next": "b"},
+    "b": {"speaker": "mira_thought", "emotion": "sad", "text": "Напротив — дом Алисы. Её окна тёмные.", "end": true}
   }},
 
-  "voice_message": "Мира… это я. Он опять… Мне страшно. Если что — я спрятала кое-что у гаражей. За жёлтым. Не говори маме…",
-
-  "to_yard": {"start": "a", "nodes": {
-    "a": {"speaker": "mira_thought", "emotion": "neutral", "text": "Коридор. Из кухни бубнит телевизор и звякает вилка. Тихо, на носочках — мимо.", "next": "b"},
-    "b": {"speaker": "mira_thought", "emotion": "exhausted", "text": "Куртка, кеды, входная дверь. Только бы не скрипнула.", "next": "c"},
-    "c": {"speaker": "mira_thought", "emotion": "smile_soft", "text": "Пустая лестница. Ни души, ни звука. Постою минуту — просто подышу.", "events": [{"type": "quiet_zone"}], "next": "d"},
-    "d": {"speaker": "system", "text": "Тихая зона: Шкала Срыва сброшена, Выносливость восстановлена.", "end": true}
+  "poster": {"start": "a", "nodes": {
+    "a": {"speaker": "mira_thought", "emotion": "smile_soft", "text": "«Стервы». Прошлой весной Алиса притащила меня на их концерт. Я думала, умру от шума.", "next": "b"},
+    "b": {"speaker": "alisa", "text": "«Это не тот шум, Мир. Это наш шум. Ори вместе со всеми!»", "next": "c"},
+    "c": {"speaker": "mira_thought", "emotion": "smile", "text": "«Тише воды — громче нас!» — орал весь зал. И мне впервые не было больно от громкости.", "events": [{"type": "meter", "value": -15}], "end": true}
   }},
-  "after_voice": {"start": "a", "nodes": {
-    "a": {"speaker": "alisa", "text": "«Мира… это я. Он опять… Мне страшно. Если что — я спрятала кое-что у гаражей. За жёлтым. Не говори маме…»", "next": "b"},
-    "b": {"speaker": "mira_thought", "emotion": "panic", "text": "У гаражей. Во дворе. Даня живёт в соседнем подъезде — напишу ему.", "next": "c"},
-    "c": {"speaker": "phone", "text": "Сообщение Дане: «выйди во двор. срочно»", "next": "d"},
-    "d": {"speaker": "mira_thought", "emotion": "neutral", "text": "Зонт возьму. Алисин.", "end": true}
+
+  "alarm_smash": {"start": "a", "nodes": {
+    "a": {"speaker": "mira", "emotion": "rage", "text": "ЗАТКНИСЬ!", "auto": 1.2, "next": "b"},
+    "b": {"speaker": "system", "text": "Будильник разлетается об пол. Батарейки закатываются под плинтус.", "next": "c"},
+    "c": {"speaker": "uncle", "emotion": "angry", "text": "Ты там что, с ума сошла?! Ещё раз грохнешь — пеняй на себя!", "set": {"add": {"Branch1_FamilyScore": -1}}, "next": "d"},
+    "d": {"speaker": "mira_thought", "emotion": "crying", "text": "Тихо. Зато тихо.", "end": true}
+  }},
+
+  "wardrobe_extreme": {"start": "a", "nodes": {
+    "a": {"speaker": "mira_thought", "emotion": "numb", "text": "Запереться там. И никогда не выходить.", "next": "b"},
+    "b": {"choices": [
+      {"text": "Залезть.", "next": "in"},
+      {"text": "Отойти.", "next": "out"}
+    ]},
+    "in": {"speaker": "mira_thought", "emotion": "numb", "text": "Темно. Тихо. Я не выйду. Пусть стучат.", "events": [{"type": "bad_ending"}], "end": true},
+    "out": {"speaker": "mira_thought", "emotion": "exhausted", "text": "Нет. Алиса ждёт.", "end": true}
+  }},
+
+  "phone": {"start": "menu", "nodes": {
+    "menu": {"speaker": "phone", "text": "Телефон. 5 сообщений Алисе — все без ответа.", "set": {"phone_checked": true}, "next": "pick"},
+    "pick": {"choices": [
+      {"text": "Голосовое от Алисы", "if": {"dinner_done": false}, "next": "voice"},
+      {"text": "Голосовое от Алисы", "if": {"dinner_done": true}, "next": "broken"},
+      {"text": "Сообщение от Дани", "if": {"danya_sms": true, "danya_answered": false}, "next": "danya"},
+      {"text": "Чат с Алисой", "next": "alisa"},
+      {"text": "Убрать телефон", "next": "bye"}
+    ]},
+    "voice": {"speaker": "mira_thought", "emotion": "neutral", "text": "Голосовое шипит. Надо вытащить её голос из шума.", "events": [{"type": "open_voice"}], "end": true},
+    "broken": {"speaker": "phone", "text": "«Мало памяти. Файл повреждён.»", "next": "broken2"},
+    "broken2": {"speaker": "mira_thought", "emotion": "crying", "text": "Нет… Нет-нет-нет. Я не дослушала.", "end": true},
+    "alisa": {"speaker": "phone", "text": "Я: «ты где?» · «ответь» · «алис» · «я волнуюсь» · «пожалуйста». Прочитано: никогда.", "next": "pick"},
+    "danya": {"speaker": "phone", "text": "Даня: «Мир, привет! Ты как? Алисы опять не было. Хочешь, схожу с тобой к её дому вечером?»", "next": "danya_pick"},
+    "danya_pick": {"choices": [
+      {"text": "«Да, давай встретимся у её подъезда, одной страшно»", "set": {"Branch3_DanyaScore": 1, "DanyaHasThermos": true, "danya_answered": true}, "next": "warm"},
+      {"text": "«Я сама справлюсь, не мешай»", "set": {"Branch3_DanyaScore": -1, "danya_answered": true}, "next": "dry"},
+      {"text": "Не отвечать", "set": {"danya_answered": true, "danya_ignored": true}, "next": "pick"}
+    ]},
+    "warm": {"speaker": "phone", "text": "Даня: «Ок. Буду у подъезда. Возьму термос, там дубак»", "next": "pick"},
+    "dry": {"speaker": "phone", "text": "Даня: «…понял»", "next": "pick"},
+    "bye": {"speaker": "mira_thought", "emotion": "neutral", "text": "Потом.", "end": true}
+  }},
+
+  "voice_message": "Мира, это я… Макс меня не отпускает. Говорит, я теперь его. Если скажут, что я сбежала, — не верь…",
+
+  "voice_full": {"start": "a", "nodes": {
+    "a": {"speaker": "alisa", "text": "«Мира, это я… Макс меня не отпускает. Говорит, я теперь его. Если скажут, что я сбежала, — не верь…»", "next": "b"},
+    "b": {"speaker": "mira_thought", "emotion": "panic", "text": "Макс. Она сказала — Макс. Она не сбежала.", "end": true}
+  }},
+
+  "voice_partial": {"start": "a", "nodes": {
+    "a": {"speaker": "alisa", "text": "«Мира, это я… …не отпускает… …сбежала — не верь…»", "next": "b"},
+    "b": {"speaker": "mira_thought", "emotion": "sad", "text": "Кто «не отпускает»? Там было имя. Можно попробовать ещё раз — пока я не ушла ужинать.", "end": true}
+  }},
+
+  "box": {"start": "a", "nodes": {
+    "a": {"speaker": "mira_thought", "emotion": "smile_soft", "text": "Коробка с нашими вещами. Кассета, билет с концерта… и шкатулка Алисы. На замке три колёсика.", "end": true}
+  }},
+
+  "box_open": {"start": "a", "nodes": {
+    "a": {"speaker": "mira_thought", "emotion": "sad", "text": "Фенька. Алиса сплела её себе — и так и не надела. И записка.", "next": "b"},
+    "b": {"speaker": "alisa", "text": "«Если вдруг пропаду и скажут, что я сбежала — не верь. Поищи мой дневник под матрасом».", "next": "c"},
+    "c": {"speaker": "mira_thought", "emotion": "panic", "text": "Под её матрасом. У неё дома.", "end": true}
+  }},
+
+  "danya_sms": {"start": "a", "nodes": {
+    "a": {"speaker": "phone", "text": "Бззз. Сообщение от Дани.", "end": true}
+  }},
+
+  "dinner_call": {"start": "a", "nodes": {
+    "a": {"speaker": "aunt", "emotion": "annoyed", "text": "Мира! Ужин на столе! Сколько можно звать?!", "end": true}
   }}
 }

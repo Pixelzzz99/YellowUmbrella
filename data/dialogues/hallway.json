@@ -1,0 +1,45 @@
+{
+  "_comment": "Глава 1. Прихожая. См. docs/chapter-1-design.md §4.2.",
+
+  "looks": {
+    "fusebox": "Электрощиток. Пробки выбивает каждую зиму.",
+    "fuse_dark": "Из-за двери щитка темно — ничего не разобрать. Нужен свет.",
+    "fuse_need_light": "Темно. Посветить бы фонариком.",
+    "fuse_done": "Автомат зала выключен. Дядя ругается где-то в темноте.",
+    "keys_after": "Ключи у меня.",
+    "shoes": "Мои кеды. Дядины сапоги. Пахнет мокрой резиной.",
+    "front_locked": "Заперто. Ключи — на вешалке.",
+    "mirror": "Под глазами круги. Я похожа на привидение.",
+    "mirror_bad": "Отражение закрывает уши руками. Я — нет.",
+    "rotary": "Старый телефон. Звонит громче пожарной сирены. Пусть молчит.",
+    "uncle_guard": "Дядя Олег встал у вешалки и что-то дожёвывает. Мимо не пройти."
+  },
+
+  "call": {"start": "a", "nodes": {
+    "a": {"speaker": "aunt", "emotion": "annoyed", "text": "Мира! Ужинать! Остынет всё!", "next": "b"},
+    "b": {"speaker": "mira_thought", "emotion": "exhausted", "text": "Ужин. Дядя будет чавкать. Только бы пережить.", "end": true}
+  }},
+
+  "keys_block": {"start": "a", "nodes": {
+    "a": {"speaker": "aunt", "emotion": "annoyed", "text": "Мира, немедленно за стол! Потом будешь шастать!", "end": true}
+  }},
+
+  "uncle_guard": {"start": "a", "nodes": {
+    "a": {"speaker": "uncle", "emotion": "angry", "text": "Куда собралась? Никуда ты сегодня не пойдёшь!", "next": "b"},
+    "b": {"speaker": "mira_thought", "emotion": "sulky", "text": "Он встал прямо у вешалки. Надо его как-то отвлечь… Щиток. Если в зале погаснет свет — он пойдёт проверять.", "end": true}
+  }},
+
+  "fuse_off": {"start": "a", "nodes": {
+    "a": {"speaker": "uncle", "emotion": "annoyed", "text": "Чё за… Пробки, что ли? Лер, где фонарь?!", "next": "b"},
+    "b": {"speaker": "mira_thought", "emotion": "panic", "text": "Ушёл. Сейчас или никогда.", "end": true}
+  }},
+
+  "keys": {"start": "a", "nodes": {
+    "a": {"speaker": "mira_thought", "emotion": "neutral", "text": "Ключи. Холодные. Теперь — к двери.", "end": true}
+  }},
+
+  "exit": {"start": "a", "nodes": {
+    "a": {"speaker": "mira_thought", "emotion": "neutral", "text": "Ключ в замке. Только бы не скрипнула.", "next": "b"},
+    "b": {"speaker": "mira_thought", "emotion": "smile_soft", "text": "Подъезд. Пусто, тихо, пахнет дождём. Я иду к тебе, Алиса.", "end": true}
+  }}
+}

@@ -9,6 +9,7 @@ signal toast(text: String)
 const BUSES := ["Music", "Ambience", "Dialogue", "Triggers", "WhiteNoise"]
 
 var cassette_on := false
+var muffled := false         # Тихая зона (шкаф): мир глохнет без белого шума
 var cassette_blocked := ""   # непустая строка — причина, почему сейчас нельзя
 var sources: Array = []      # активные TriggerSource
 
@@ -100,7 +101,7 @@ func toggle_cassette() -> void:
 	if cassette_blocked != "":
 		toast.emit(cassette_blocked)
 		return
-	if GameState.cassette_charge <= 0.0:
+	if GameState.battery <= 0.0:
 		toast.emit("Батарейки сели.")
 		return
 	set_cassette(true)
@@ -119,22 +120,23 @@ func set_cassette(on: bool) -> void:
 
 func _process(dt: float) -> void:
 	if cassette_on:
-		GameState.cassette_charge -= dt
-		if GameState.cassette_charge <= 0.0:
-			GameState.cassette_charge = 0.0
+		GameState.battery -= Chapter1Rules.BATTERY_DRAIN * dt
+		if GameState.battery <= 0.0:
+			GameState.battery = 0.0
 			set_cassette(false)
 			toast.emit("Батарейки сели.")
 	var target := 0.0
 	for s in sources:
-		target = maxf(target, s.audible())
+		target = maxf(target, s.loudness())
 	var rate := 14.0 if target > _loud else 2.5
 	_loud = move_toward(_loud, target, rate * dt)
 
 	var duck := -14.0 * _loud
-	_bus("Music", -40.0 if cassette_on else duck, dt)
-	_bus("Ambience", -40.0 if cassette_on else duck, dt)
+	var quiet := cassette_on or muffled
+	_bus("Music", -40.0 if quiet else duck, dt)
+	_bus("Ambience", -40.0 if quiet else duck, dt)
 	_bus("Dialogue", -40.0 if cassette_on else duck * 0.5, dt)
-	_bus("Triggers", -45.0 if cassette_on else 3.0 * _loud, dt)
+	_bus("Triggers", -45.0 if quiet else 3.0 * _loud, dt)
 	_bus("WhiteNoise", 0.0 if cassette_on else -80.0, dt)
 
 

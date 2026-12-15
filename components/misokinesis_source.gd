@@ -11,6 +11,9 @@ var angle := 0.0
 var orbit := 34.0       # радиус «кручения» брелка (визуал-заглушка)
 var texture: Texture2D  # нарисованный брелок: кольцо вверху по центру — ось вращения
 var texture_height := 54.0
+var in_dialogue := false  # тянет и во время диалога (магнит у тарелки уводит курсор от ответов)
+var in_modal := false   # тянет и в мини-игре (капля в «Поймай каплю»)
+var draw_visual := true # false — поле без собственного рисунка (магнит у тарелки, у крана)
 const RING_Y := 0.1     # где кольцо на картинке (доля высоты от верха)
 
 
@@ -36,7 +39,7 @@ func _process(dt: float) -> void:
 
 
 func _draw() -> void:
-	if not active:
+	if not active or not draw_visual:
 		return
 	if texture:
 		# Под ширмой брелок не рисуем — Мира его больше не видит (и он не лезет на лицо Дани).

@@ -1,130 +1,230 @@
-## Комната Миры: отдых, батарейки, телефон → мини-игра «Голосовое», зонт, выход во двор.
-## Без assets/bg/room.png рисуется заглушка (draw_placeholder).
+## Комната Миры — стартовая локация Главы 1 (docs/chapter-1-design.md §4.1).
+## Координаты — пиксели арта assets/bg/room_ch1.png (1920×1072), см. img()/img_rect().
 extends Location
 
-var sniff: TriggerSource
-var umbrella_prop: Prop
+const SMS_DELAY := 20.0
+
+var tick: TriggerSource
+var alarm_magnet: MisokinesisSource
+var _sms_t := SMS_DELAY
+var _open_voice := false
 
 
 func _init() -> void:
-	location_id = "room"
+	location_id = "room_ch1"
 	dialogue_file = "room"
 
 
 func _setup() -> void:
-	# Координаты — пиксели арта assets/bg/room.png (1672×941), см. img()/img_rect().
 	ambient = Color(1.0, 0.88, 0.78)
-	walk_rect = img_rect(60, 770, 1640, 925)
+	walk_rect = img_rect(60, 905, 1880, 1060)
 	AudioDirector.play_music("music_drone")
 	AudioDirector.play_ambience("amb_room")
 
-	# Шмыганье за стеной — слышно во всей комнате, Маска не помогает (людей рядом нет).
-	var wall_anchor := Node2D.new()
-	wall_anchor.position = img(30, 450)
-	add_child(wall_anchor)
-	sniff = add_trigger("sniff", wall_anchor, Vector2.ZERO, 5.0, 0.0, Vector2(5.0, 9.0))
+	# Будильник тикает на всю комнату: +1,5%/с, пока не разобран; рядом — слабый Магнит.
+	var clock_at := Node2D.new()
+	clock_at.position = img(818, 545)
+	add_child(clock_at)
+	tick = add_trigger("tick", clock_at, Vector2.ZERO, 1.5, 0.0, Vector2(0.85, 1.0))
+	tick.continuous = true
+	tick.rings = false
+	alarm_magnet = MisokinesisSource.new()
+	alarm_magnet.radius = 260.0
+	alarm_magnet.strength = 0.25
+	alarm_magnet.swirl = 25.0
+	alarm_magnet.draw_visual = false
+	clock_at.add_child(alarm_magnet)
+	_alarm_alive(alarm_ticking())
 
-	if not GameState.has_item("umbrella"):
-		# Зонт висит на среднем крючке вешалки у двери.
-		var tex := AssetLoader.texture("items/umbrella_closed.png")
-		var h := img(0, 340).y
-		var w := h * (tex.get_width() / float(tex.get_height()) if tex else 0.2)
-		var top := img(1355, 200)
-		umbrella_prop = add_prop(Rect2(top.x - w / 2.0, top.y, w, h), Color("e0b13a"), 1)
-		umbrella_prop.texture = tex
+	var from_door := GameState.entry == "hallway"
+	spawn_player(img(1780, 975) if from_door else img(1000, 975), -1)
 
-	spawn_player(img(1560, 830), -1)
-
-	add_hotspot("bed", "Кровать", img_rect(20, 445, 675, 775), img(420, 800), _on_bed)
-	add_hotspot("window", "Окно", img_rect(690, 40, 1090, 440), null, func(_i): look("window"))
-	add_hotspot("poster", "Плакат", img_rect(170, 190, 345, 445), null, func(_i): look("poster"))
-	add_hotspot("wall", "Стена", img_rect(0, 60, 150, 440), img(170, 800), func(_i): look("wall"))
-	add_hotspot("desk", "Стол", img_rect(680, 455, 1075, 545), img(880, 800), func(_i): look("desk"))
-	add_hotspot("drawer", "Ящик стола", img_rect(1078, 550, 1232, 760), img(1150, 800), _on_drawer)
-	add_hotspot("phone", "Телефон", img_rect(1070, 490, 1150, 540), img(1110, 800), _on_phone)
-	if umbrella_prop:
-		add_hotspot("umbrella", "Жёлтый зонт", umbrella_prop.rect.grow(10), img(1355, 800), _on_umbrella)
-	add_hotspot("door", "Выйти во двор" if GameState.get_flag("voice_restored") else "Дверь в коридор", img_rect(1460, 70, 1665, 740), img(1560, 800), _on_door)
+	add_hotspot("bed", "Кровать", img_rect(35, 510, 780, 800), img(430, 975), _on_bed)
+	add_hotspot("box", "Коробка под кроватью", img_rect(160, 800, 335, 915), img(250, 975), _on_box)
+	add_hotspot("poster", "Плакат «Стервы»", img_rect(205, 205, 405, 500), null, _on_poster)
+	add_hotspot("photo", "Фото с Алисой", img_rect(495, 320, 595, 485), null, _on_photo)
+	add_hotspot("window", "Окно", img_rect(820, 60, 1240, 490), null, _on_window)
+	add_hotspot("desk", "Стол", img_rect(860, 520, 1235, 610), img(1000, 975), func(i): _look_or_reject(i, "desk"))
+	add_hotspot("alarm", "Будильник", img_rect(770, 490, 862, 602), img(820, 975), _on_alarm)
+	add_hotspot("phone", "Телефон", img_rect(1235, 555, 1312, 607), img(1270, 975), _on_phone)
+	add_hotspot("nightstand", "Тумбочка", img_rect(1240, 615, 1400, 880), img(1320, 975), _on_nightstand)
+	add_hotspot("wardrobe", "Шкаф", img_rect(1355, 150, 1670, 880), img(1560, 975), _on_wardrobe)
+	add_hotspot("umbrella", "Жёлтый зонтик", img_rect(1420, 275, 1485, 745), null, func(i): _look_or_reject(i, "umbrella"))
+	add_hotspot("door", "В прихожую", img_rect(1695, 80, 1915, 850), img(1790, 975), _on_door)
 
 
 func _start() -> void:
-	sniff.start()
-	DialogueManager.start("room/enter")
+	if not GameState.get_flag("room_intro"):
+		GameState.set_flag("room_intro")
+		DialogueManager.start("room/enter")
 
 
-func _on_bed(_item: String) -> void:
-	if Meltdown.level < 5.0 and Meltdown.stamina >= Meltdown.max_stamina - 1.0:
-		look("bed_rested")
-		return
-	SceneRouter.blink(Meltdown.rest)
-	DialogueManager.start("room/rest")
+func alarm_ticking() -> bool:
+	return not GameState.get_flag("got_batteries") and not GameState.get_flag("alarm_smashed")
 
 
-func _on_drawer(_item: String) -> void:
-	if GameState.get_flag("got_batteries"):
-		look("drawer_empty")
-		return
-	GameState.set_flag("got_batteries")
-	GameState.cassette_charge += 60.0
-	look("batteries")
-
-
-func _on_phone(_item: String) -> void:
-	if GameState.get_flag("voice_restored"):
-		look("phone_done")
+func _alarm_alive(on: bool) -> void:
+	if on:
+		tick.start()
 	else:
-		DialogueManager.start("room/phone")
+		tick.stop()
+	alarm_magnet.active = on
 
 
-func _on_umbrella(_item: String) -> void:
-	GameState.add_item("umbrella")
-	umbrella_prop.queue_free()
-	hotspot("umbrella").enabled = false
-	look("umbrella")
+func _process(dt: float) -> void:
+	super(dt)
+	# Сообщение от Дани: через 20 с после старта (или сразу после окна).
+	if not GameState.get_flag("danya_sms") and not GameState.modal:
+		_sms_t -= dt
+		if _sms_t <= 0.0:
+			_danya_sms()
 
 
-func _on_door(_item: String) -> void:
-	if GameState.get_flag("voice_restored"):
-		# Через коридор к входной двери — чтобы не казалось, что Мира идёт обратно на кухню.
-		DialogueManager.start("room/to_yard")
+func _danya_sms() -> void:
+	GameState.set_flag("danya_sms")
+	# В наушниках сигнала не слышно — только иконка.
+	AudioDirector.toast.emit("Телефон мигнул: сообщение от Дани" if AudioDirector.cassette_on else "Бззз! Сообщение от Дани")
+
+
+func _look_or_reject(item: String, key: String) -> void:
+	if not reject_item(item):
+		look(key)
+
+
+func _on_bed(item: String) -> void:
+	if reject_item(item):
+		return
+	if GameState.get_flag("bed_used"):
+		look("bed_used")
+		return
+	GameState.set_flag("bed_used")
+	SceneRouter.blink(func(): Meltdown.add_stamina(Chapter1Rules.BED_STAMINA))
+	DialogueManager.start("room/bed")
+
+
+func _on_box(item: String) -> void:
+	if reject_item(item):
+		return
+	if GameState.get_flag("box_opened"):
+		look("box_open")
+		return
+	if not GameState.get_flag("box_seen"):
+		GameState.set_flag("box_seen")
+		DialogueManager.start("room/box")
+		await DialogueManager.ended
+	if await open_closeup(preload("res://minigames/code_box.gd")):
+		GameState.set_flag("box_opened")
+		GameState.add_score("Branch2_AliceScore", 1)
+		GameState.add_item("bracelet")
+		GameState.add_item("note")
+		DialogueManager.start("room/box_open")
+
+
+func _on_poster(item: String) -> void:
+	if reject_item(item):
+		return
+	if GameState.get_flag("poster_seen"):
+		look("poster_done")
 	else:
-		look("door_locked")
+		GameState.set_flag("poster_seen")
+		DialogueManager.start("room/poster")
+
+
+func _on_photo(item: String) -> void:
+	if reject_item(item):
+		return
+	GameState.set_flag("photo_seen")
+	look("photo_fade" if Meltdown.level >= MeltdownModel.UI_BREAK else "photo")
+
+
+func _on_window(item: String) -> void:
+	if reject_item(item):
+		return
+	if AudioDirector.cassette_on:
+		look("window_phones")
+	elif GameState.get_flag("window_seen"):
+		look("window_done")
+	else:
+		GameState.set_flag("window_seen")
+		DialogueManager.start("room/window")
+	if not GameState.get_flag("danya_sms"):
+		_sms_t = minf(_sms_t, 2.5)
+
+
+func _on_alarm(item: String) -> void:
+	if reject_item(item):
+		return
+	if GameState.get_flag("alarm_smashed"):
+		look("alarm_broken")
+	elif GameState.get_flag("got_batteries"):
+		look("alarm_done")
+	elif Chapter1Rules.alarm_smash(Meltdown.level):
+		GameState.set_flag("alarm_smashed")
+		_alarm_alive(false)
+		DialogueManager.start("room/alarm_smash")
+	else:
+		GameState.set_flag("got_batteries")
+		_alarm_alive(false)
+		GameState.add_item("batteries")
+		look("batteries")
+
+
+func _on_phone(item: String) -> void:
+	if reject_item(item):
+		return
+	DialogueManager.start("room/phone")
+
+
+func _on_nightstand(item: String) -> void:
+	if reject_item(item):
+		return
+	if GameState.get_flag("got_flashlight"):
+		look("nightstand_empty")
+	else:
+		GameState.set_flag("got_flashlight")
+		GameState.add_item("flashlight")
+		look("flashlight")
+
+
+func _on_wardrobe(item: String) -> void:
+	if reject_item(item):
+		return
+	if Chapter1Rules.wardrobe_extreme(Meltdown.level):
+		DialogueManager.start("room/wardrobe_extreme")
+		return
+	await open_closeup(preload("res://minigames/breathing.gd"))
+
+
+func _on_door(item: String) -> void:
+	if reject_item(item):
+		return
+	SceneRouter.goto("hallway", "room")
+
+
+func on_dialogue_event(ev: Dictionary) -> void:
+	match ev.get("type", ""):
+		"open_voice":
+			_open_voice = true
+		"bad_ending":
+			GameState.set_flag("bad_ending")
 
 
 func on_dialogue_finished(id: String) -> void:
-	if id == "room/phone":
-		_open_minigame()
-	elif id == "room/to_yard":
-		SceneRouter.goto("yard")
+	if id == "room/phone" and _open_voice:
+		_open_voice = false
+		_voice_minigame()
+	elif id == "room/wardrobe_extreme" and GameState.get_flag("bad_ending"):
+		SceneRouter.goto("ending")
 
 
-func _open_minigame() -> void:
-	sniff.interval = Vector2(2.0, 4.0)   # за стеной стало хуже
+func _voice_minigame() -> void:
+	GameState.set_flag("voice_tried")
 	var mg = preload("res://minigames/voice_message.gd").new()
 	mg.message = DialogueManager.file("room").get("voice_message", "")
 	add_child(mg)
-	await mg.finished
-	sniff.interval = Vector2(5.0, 9.0)
-	GameState.set_flag("voice_restored")
-	hotspot("door").title = "Выйти во двор"
-	DialogueManager.start("room/after_voice")
-
-
-func draw_placeholder(c: CanvasItem) -> void:
-	c.draw_rect(Rect2(0, 0, 1920, 1080), Color("5e5870"))
-	c.draw_rect(Rect2(0, 0, 1920, 560), Color("6e6884"))
-	c.draw_rect(Rect2(0, 540, 1920, 40), Color("4f4a5e"))
-	c.draw_rect(Rect2(0, 860, 1920, 220), Color("4a3f38"))
-	wc_rect(c, Rect2(700, 180, 420, 330), Color("2f3a4f"))      # окно (вечер)
-	c.draw_line(Vector2(910, 180), Vector2(910, 510), Color("6e6884"), 8)
-	c.draw_line(Vector2(700, 345), Vector2(1120, 345), Color("6e6884"), 8)
-	wc_rect(c, Rect2(240, 230, 220, 280), Color("8a5a6a"))      # плакат
-	wc_rect(c, Rect2(90, 700, 470, 160), Color("7a6d8c"))       # кровать
-	wc_rect(c, Rect2(90, 640, 130, 90), Color("d8d0c0"))        # подушка
-	wc_rect(c, Rect2(1180, 650, 420, 30), Color("6a5444"))      # стол
-	wc_rect(c, Rect2(1240, 680, 300, 180), Color("5e4a3c"))     # тумба с ящиком
-	c.draw_line(Vector2(1260, 790), Vector2(1520, 790), Color("3a2d24"), 3)
-	wc_rect(c, Rect2(1320, 610, 80, 40), Color("1d1d22"))       # телефон
-	wc_rect(c, Rect2(1700, 300, 200, 560), Color("6b5a48"))     # дверь
-	c.draw_circle(Vector2(1725, 600), 9, Color("c8b070"))
-	c.draw_string(ThemeDB.fallback_font, Vector2(40, 1060), "[заглушка фона: assets/bg/room.png]", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(1, 1, 1, 0.3))
+	var ok: bool = await mg.finished
+	if ok:
+		GameState.set_flag("HeardMax")
+		DialogueManager.start("room/voice_full")
+	else:
+		DialogueManager.start("room/voice_partial")

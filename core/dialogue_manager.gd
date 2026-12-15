@@ -86,7 +86,12 @@ func choose(choice: Dictionary, distorted: bool) -> void:
 		GameState.apply_set(choice["distorted_set"])
 	elif choice.has("set"):
 		GameState.apply_set(choice["set"])
-	_show(_runner.next(choice, distorted))
+	var next := _runner.next(choice, distorted)
+	if distorted and choice.has("distorted_bump"):
+		Meltdown.bump(float(choice["distorted_bump"]))   # может запустить Срыв и прервать диалог
+		if not active:
+			return
+	_show(next)
 
 
 func abort() -> void:
@@ -125,6 +130,8 @@ func _event(ev: Dictionary) -> void:
 			GameState.remove_item(ev["id"])
 		"quiet_zone":   # Тихая зона: шкаф, пустая лестница, крыша — Выносливость и Шкала восстанавливаются
 			Meltdown.rest()
+		"meter":        # {"type": "meter", "value": -15} — сюжетный сдвиг Шкалы
+			Meltdown.bump(float(ev.get("value", 0)))
 		_:
 			event.emit(ev)
 

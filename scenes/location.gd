@@ -143,6 +143,25 @@ func look(key: String) -> void:
 		DialogueManager.monologue([t])
 
 
+## Мини-игра крупным планом: добавить, дождаться результата.
+func open_closeup(script: GDScript, setup := Callable()) -> bool:
+	var mg = script.new()
+	if setup.is_valid():
+		setup.call(mg)
+	add_child(mg)
+	var ok: bool = await mg.finished
+	return ok
+
+
+## Предмет в руке, который хотспот не принимает: «Не подходит», предмет снимается.
+func reject_item(item: String) -> bool:
+	if item == "":
+		return false
+	GameState.select_item("")
+	DialogueManager.monologue(["Не подходит."])
+	return true
+
+
 func _setup_camera() -> void:
 	camera = Camera2D.new()
 	camera.limit_left = 0

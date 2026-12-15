@@ -166,10 +166,10 @@ func _run() -> void:
 	expect(not paused, "«Продолжить» снимает паузу кликом")
 
 	# --- кассета Tab
-	await _key(KEY_TAB)
+	await _key(KEY_E)
 	await _wait(0.2)
-	expect(root.get_node("AudioDirector").cassette_on, "Tab включает кассету")
-	await _key(KEY_TAB)
+	expect(root.get_node("AudioDirector").cassette_on, "E включает плеер")
+	await _key(KEY_E)
 
 	await _click(_world_to_screen(y, clue_w))
 	await _wait(3.0)

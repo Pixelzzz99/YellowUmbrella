@@ -7,6 +7,7 @@ var post_fx: CanvasLayer
 var hud: CanvasLayer
 var dialogue: CanvasLayer
 var pause: CanvasLayer
+var notebook: CanvasLayer
 
 
 func _ready() -> void:
@@ -14,6 +15,7 @@ func _ready() -> void:
 	post_fx = _add(preload("res://ui/post_fx.gd"))
 	hud = _add(preload("res://ui/hud.gd"))
 	dialogue = _add(preload("res://ui/dialogue_box.gd"))
+	notebook = _add(preload("res://ui/notebook.gd"))
 	pause = _add(preload("res://ui/pause_menu.gd"))
 	set_gameplay(false)
 
@@ -33,14 +35,33 @@ func set_gameplay(on: bool) -> void:
 	Meltdown.enabled = on
 	if not on:
 		dialogue.hide_box()
+		notebook.close()
+		hud.toggle_inventory(false)
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not gameplay or get_tree().paused or SceneRouter.busy:
 		return
+	if event.is_action_pressed("notebook"):
+		get_viewport().set_input_as_handled()
+		if notebook.is_open():
+			notebook.close()
+		elif not GameState.modal:
+			hud.toggle_inventory(false)
+			notebook.open()
+		return
+	if notebook.is_open():
+		if event is InputEventMouseButton and event.pressed:
+			get_viewport().set_input_as_handled()
+			notebook.close()
+		return
 	if event.is_action_pressed("cassette"):
-		if not GameState.modal:
-			AudioDirector.toggle_cassette()
+		AudioDirector.toggle_cassette()   # в «Голосовом» плеер заблокирован через cassette_blocked
+		get_viewport().set_input_as_handled()
+		return
+	if event.is_action_pressed("inventory"):
+		if not GameState.modal and not dialogue.is_open():
+			hud.toggle_inventory()
 		get_viewport().set_input_as_handled()
 		return
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:

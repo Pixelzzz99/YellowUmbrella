@@ -1,13 +1,25 @@
-## Кухня, ужин. Механики: Маска, Кассета, Изнанка (нарисованная), Срыв, слуховая улика.
+## Кухня и мини-игра «Ужин за стеклом» (docs/chapter-1-design.md §5.1).
+## Олег каждые 1,5–2,2 с — вспышка ЧАВК/СЁРБ/ДЗИНЬ/ХЛЮП и тряска камеры; Лера цокает;
+## через стену капает кран, если его не починили. Вокруг тарелки Олега — Магнит.
+## Исходы: А (выдержала), Б1 (не сняла наушники за 3 с), Б2 (красная реплика или Срыв).
 extends Location
 
 const SEAT_Y := 434.0           # высота сидений табуретов на арте (px исходника)
 const MIRA_SEAT_Y := 450.0      # табурет Миры стоит ближе к зрителю — сиденье ниже
+const WORDS := {"chew": ["ЧАВК!", "ХЛЮП!"], "slurp": ["СЁРБ!", "ХЛЮП!"], "clink": ["ДЗИНЬ!"]}
+
 var aunt: GameCharacter
 var uncle: GameCharacter
 var chew: TriggerSource
-var slurp: TriggerSource
+var tsk: TriggerSource
+var wall_drip: TriggerSource
+var plate_magnet: MisokinesisSource
 var at_dinner := false
+var _demand_t := -1.0           # Лера требует снять наушники: секунды с начала требования
+var _shake := 0.0
+var _fx: CanvasLayer
+var _flash: Label
+var _demand: Label
 
 
 func _init() -> void:
@@ -20,30 +32,75 @@ func _setup() -> void:
 	walk_rect = Rect2(img(150, 600), img(1950, 110))
 	AudioDirector.play_music("music_drone")
 	AudioDirector.play_ambience("amb_kitchen")
+	var done: bool = GameState.get_flag("dinner_done")
 
 	aunt = add_character("aunt", "Тётя Лера", Color("8d7a96"), img(842, SEAT_Y), 620.0, true)
 	aunt.facing = 1
-	uncle = add_character("uncle", "Дядя Олег", Color("7a6150"), img(1420, SEAT_Y), 660.0, true)
-	uncle.facing = -1
-	uncle.sit_anchor = Vector2(90, 530)
-	# Кольца звука — у рта: точки на холсте сидячего спрайта относительно сиденья.
-	# Громкость зависит от расстояния до Миры; у рта ближе, чем раньше, — интенсивность
-	# снижена (15→11, 11→9), чтобы пассивный ужин по-прежнему доходил ~до 80%, а не до Срыва.
-	chew = add_trigger("chew", uncle, _mouth(uncle, Vector2(280, 295), Vector2(0, -255)), 11.0, 1600.0, Vector2(1.3, 2.4))
-	slurp = add_trigger("slurp", aunt, _mouth(aunt, Vector2(265, 270), Vector2(0, -235)), 9.0, 1600.0, Vector2(4.0, 7.0))
+	if not done:
+		uncle = add_character("uncle", "Дядя Олег", Color("7a6150"), img(1420, SEAT_Y), 660.0, true)
+		uncle.facing = -1
+		uncle.sit_anchor = Vector2(90, 530)
+		# Кольца звука — у рта. Звук каждый раз свой: чавк, сёрб, ложкой о тарелку.
+		chew = add_trigger("chew", uncle, _mouth(uncle, Vector2(280, 295), Vector2(0, -255)), 16.0, 1600.0, Vector2(1.5, 2.2))
+		chew.sound_pool = ["chew", "chew", "slurp", "clink"]
+		plate_magnet = MisokinesisSource.new()
+		plate_magnet.position = img(1310, 470)
+		plate_magnet.radius = 460.0
+		plate_magnet.strength = 0.45
+		plate_magnet.swirl = 40.0
+		plate_magnet.draw_visual = false
+		plate_magnet.in_dialogue = true
+		plate_magnet.active = false
+		add_child(plate_magnet)
+	tsk = add_trigger("tsk", aunt, _mouth(aunt, Vector2(265, 270), Vector2(0, -235)), 4.0, 1600.0, Vector2(4.0, 7.0))
+	# Кран из ванной слышно через стену (слабый фоновый триггер), тряпка — вдвое тише.
+	var wall := Node2D.new()
+	wall.position = img(20, 300)
+	add_child(wall)
+	wall_drip = add_trigger("wall_drip", wall, Vector2.ZERO, 3.0, 0.0, Vector2(1.6, 2.6))
+	wall_drip.sound_id = "drip"
+	wall_drip.rings = false
+	wall_drip.factor = 0.5 if GameState.get_flag("faucet_rag") else 1.0
 
 	spawn_player(img(300, 650), 1)
 
-	add_hotspot("door", "Дверь в коридор", img_rect(24, 17, 195, 640), img(230, 650), _on_door)
-	add_hotspot("sink", "Раковина", img_rect(277, 358, 478, 570), img(380, 640), func(_i): DialogueManager.monologue(["Гора посуды. Звон тарелок — ещё один звук, который я ненавижу."]))
-	add_hotspot("stove", "Плита", img_rect(570, 250, 744, 570), img(660, 640), func(_i): look("stove"))
-	add_hotspot("window", "Окно", img_rect(923, 0, 1336, 300), null, func(_i): look("window"))
-	add_hotspot("clock", "Часы", img_rect(1471, 22, 1591, 217), null, func(_i): look("clock"))
-	add_hotspot("fridge", "Холодильник", img_rect(1613, 163, 1868, 575), img(1700, 640), func(_i): look("fridge"))
-	add_hotspot("tv", "Телевизор", img_rect(1971, 11, 2150, 141), null, func(_i): look("tv"))
+	add_hotspot("door", "В прихожую", img_rect(24, 17, 195, 640), img(230, 650), _on_door)
+	add_hotspot("sink", "Буфет и раковина", img_rect(277, 358, 478, 570), img(380, 640), func(i): _look_or_reject(i, "sink"))
+	add_hotspot("stove", "Плита", img_rect(570, 250, 744, 570), img(660, 640), func(i): _look_or_reject(i, "stove"))
+	add_hotspot("window", "Окно", img_rect(923, 0, 1336, 300), null, func(i): _look_or_reject(i, "window"))
+	add_hotspot("clock", "Часы", img_rect(1471, 22, 1591, 217), null, func(i): _look_or_reject(i, "clock"))
+	add_hotspot("fridge", "Холодильник", img_rect(1613, 163, 1868, 575), img(1700, 640), func(i): _look_or_reject(i, "fridge"))
+	add_hotspot("tv", "Телевизор", img_rect(1971, 11, 2150, 141), null, func(i): _look_or_reject(i, "tv"))
 	add_hotspot("aunt", "Тётя Лера", img_rect(790, 215, 990, 560), img(820, 620), _on_aunt)
-	add_hotspot("uncle", "Дядя Олег", img_rect(1215, 215, 1465, 560), img(1480, 620), _on_uncle)
+	if uncle:
+		add_hotspot("uncle", "Дядя Олег", img_rect(1215, 215, 1465, 560), img(1480, 620), _on_uncle)
 	add_hotspot("seat", "Мой табурет", img_rect(1059, 420, 1184, 575), img(1121, 625), _on_seat)
+	_build_fx()
+
+
+func _build_fx() -> void:
+	_fx = CanvasLayer.new()
+	_fx.layer = 55
+	add_child(_fx)
+	_flash = Label.new()
+	_flash.add_theme_font_size_override("font_size", 86)
+	_flash.add_theme_color_override("font_color", Color("e8d9b0"))
+	_flash.add_theme_color_override("font_outline_color", Color(0.25, 0.05, 0.05))
+	_flash.add_theme_constant_override("outline_size", 14)
+	_flash.modulate.a = 0.0
+	_fx.add_child(_flash)
+	_demand = Label.new()
+	_demand.position = Vector2(360, 150)
+	_demand.size = Vector2(1200, 120)
+	_demand.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_demand.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_demand.add_theme_font_size_override("font_size", 34)
+	_demand.add_theme_color_override("font_color", Color("f0c0b0"))
+	_demand.add_theme_color_override("font_outline_color", Color(0, 0, 0))
+	_demand.add_theme_constant_override("outline_size", 10)
+	_demand.visible = false
+	_fx.add_child(_demand)
+	AudioDirector.trigger_fired.connect(_on_trigger_fired)
 
 
 ## Точка рта для колец звука: по сидячему спрайту, если он есть, иначе запасное смещение.
@@ -55,29 +112,43 @@ func _mouth(c: GameCharacter, canvas_pt: Vector2, fallback: Vector2) -> Vector2:
 
 
 func _start() -> void:
-	DialogueManager.start("kitchen/intro")
+	if not GameState.get_flag("FaucetFixed"):
+		wall_drip.start()
+	if not GameState.get_flag("dinner_done") and not GameState.get_flag("kitchen_intro"):
+		GameState.set_flag("kitchen_intro")
+		DialogueManager.start("kitchen/intro")
 
 
-func _on_door(_item: String) -> void:
-	if GameState.get_flag("dinner_done"):
-		SceneRouter.goto("room")
-	else:
-		look("door_locked")
+func _look_or_reject(item: String, key: String) -> void:
+	if not reject_item(item):
+		look(key)
 
 
-func _on_aunt(_item: String) -> void:
-	if not at_dinner:
+func _on_door(item: String) -> void:
+	if reject_item(item):
+		return
+	SceneRouter.goto("hallway", "kitchen")
+
+
+func _on_aunt(item: String) -> void:
+	if reject_item(item) or at_dinner:
+		return
+	if not GameState.get_flag("dinner_done"):
 		look("aunt_pre")
+	else:
+		look("aunt_A" if GameState.get_flag("dinner_outcome") == Chapter1Rules.OUTCOME_A else "aunt_B")
 
 
-func _on_uncle(_item: String) -> void:
-	if not at_dinner:
+func _on_uncle(item: String) -> void:
+	if not reject_item(item) and not at_dinner:
 		look("uncle_pre")
 
 
-func _on_seat(_item: String) -> void:
+func _on_seat(item: String) -> void:
+	if reject_item(item):
+		return
 	if GameState.get_flag("dinner_done"):
-		DialogueManager.monologue(["Ужин закончился. Слава богу."])
+		look("after")
 		return
 	at_dinner = true
 	npcs_present = true
@@ -85,13 +156,58 @@ func _on_seat(_item: String) -> void:
 	player.facing = 1
 	player.sit_scale = 1.1
 	player.position = img(1123, MIRA_SEAT_Y)
-	for id in ["seat", "aunt", "uncle", "door"]:
-		hotspot(id).enabled = false
+	plate_magnet.active = true
+	for h in hotspots:
+		h.enabled = false
 	DialogueManager.start("kitchen/dinner")
 
 
+# ---------- ужин: вспышки, тряска, наушники ----------
+func _on_trigger_fired(src: Node) -> void:
+	if not at_dinner or src != chew:
+		return
+	var words: Array = WORDS.get(chew.last_sound, ["ЧАВК!"])
+	_flash.text = words.pick_random()
+	var at := chew.get_global_transform_with_canvas().origin
+	_flash.position = at + Vector2(randf_range(-120, 40), randf_range(-170, -110))
+	_flash.rotation = randf_range(-0.15, 0.15)
+	_flash.modulate.a = 1.0 if not AudioDirector.cassette_on else 0.35
+	_shake = 1.0 if not AudioDirector.cassette_on else 0.3
+
+
+func _process(dt: float) -> void:
+	super(dt)
+	_flash.modulate.a = maxf(0.0, _flash.modulate.a - dt * 1.6)
+	_shake = maxf(0.0, _shake - dt * 3.0)
+	if camera:
+		camera.offset = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * 14.0 * _shake
+	if at_dinner:
+		_headphones_check(dt)
+
+
+## §5.1: в наушниках Лера требует снять их; 3 секунды — иначе ужин обрывается (Б1).
+func _headphones_check(dt: float) -> void:
+	if AudioDirector.cassette_on:
+		if _demand_t < 0.0:
+			_demand_t = 0.0
+		_demand_t += dt
+		var left := Chapter1Rules.HEADPHONES_GRACE - _demand_t
+		_demand.visible = true
+		_demand.text = "Тётя Лера: «Ты что, в наушниках за столом?! Сними сейчас же!»  [E] %.0f" % ceilf(maxf(left, 0.0))
+		if left <= 0.0:
+			_demand.visible = false
+			_demand_t = -1.0
+			AudioDirector.set_cassette(false)
+			GameState.set_flag("kept_headphones")
+			DialogueManager.abort()
+			_end_dinner(false)
+	else:
+		_demand_t = -1.0
+		_demand.visible = false
+
+
 func on_dialogue_event(ev: Dictionary) -> void:
-	var t: TriggerSource = {"chew": chew, "slurp": slurp}.get(ev.get("id", ""))
+	var t: TriggerSource = {"chew": chew, "tsk": tsk}.get(ev.get("id", ""))
 	if t == null:
 		return
 	match ev.type:
@@ -102,36 +218,48 @@ func on_dialogue_event(ev: Dictionary) -> void:
 func on_dialogue_finished(id: String) -> void:
 	match id:
 		"kitchen/dinner":
-			_leave_table()
-			DialogueManager.start("kitchen/after_dinner")
+			_end_dinner(false)
 		"kitchen/meltdown":
-			GameState.set_flag("dinner_done")
-			SceneRouter.goto("room")
+			_after_dinner()
 
 
-func _leave_table() -> void:
+## Встать из-за стола и посчитать исход ужина.
+func _end_dinner(meltdown: bool) -> void:
+	if not at_dinner:
+		return
 	at_dinner = false
 	npcs_present = false
+	_demand.visible = false
 	chew.stop()
-	slurp.stop()
+	tsk.stop()
+	plate_magnet.active = false
 	player.seated = false
 	player.position = img(1121, 640)
+	var outcome := Chapter1Rules.dinner_outcome(GameState.get_flag("red_reply"), meltdown,
+		GameState.get_flag("kept_headphones"))
+	GameState.set_flag("dinner_outcome", outcome)
+	GameState.add_score("Branch1_FamilyScore", Chapter1Rules.branch1_delta(outcome))
 	GameState.set_flag("dinner_done")
+	if not meltdown:
+		_after_dinner()
+
+
+func _after_dinner() -> void:
 	for h in hotspots:
 		h.enabled = true
+	DialogueManager.start("kitchen/after_" + str(GameState.get_flag("dinner_outcome")))
+	# Олег уходит: в зал (путь А) или сторожить вешалку в прихожей (путь Б).
+	if uncle:
+		hotspot("uncle").enabled = false
+		var u := uncle
+		uncle = null
+		get_tree().create_timer(2.0).timeout.connect(u.queue_free)
 
 
+## Срыв за ужином: Мира вскакивает и проливает суп (Б2). Вне ужина — обычный Срыв.
 func on_meltdown() -> void:
 	if not at_dinner:
 		super()
 		return
-	chew.stop()
-	slurp.stop()
-	GameState.set_flag("meltdown_at_dinner")
-	GameState.change_rel("aunt", -2)
-	GameState.change_rel("uncle", -2)
-	player.seated = false
-	player.position = img(1121, 640)
-	at_dinner = false
-	npcs_present = false
+	_end_dinner(true)
 	DialogueManager.start("kitchen/meltdown")

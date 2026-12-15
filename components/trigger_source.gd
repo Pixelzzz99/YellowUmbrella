@@ -10,6 +10,12 @@ var radius := 0.0              # 0 — слышно во всей комнате
 var interval := Vector2(1.5, 3.0)
 var active := false
 var visual: GameCharacter      # кого «деформировать» при звуке
+var continuous := false        # фоновый звук (тиканье): кормит Шкалу всё время, пока active
+var sound_id := ""             # звук; по умолчанию = trigger_id
+var sound_pool: Array[String] = []   # случайный звук на каждое срабатывание (чавк/сёрб/дзинь)
+var last_sound := ""
+var factor := 1.0              # ослабление (тряпка на кране, стена)
+var rings := true              # рисовать волны (за стеной — не видно)
 
 var _player: AudioStreamPlayer2D
 var _timer := 0.0
@@ -56,11 +62,13 @@ func pause_for(seconds: float) -> void:
 
 
 func fire() -> void:
-	var stream := AudioDirector.trigger_stream(trigger_id)
+	last_sound = sound_pool.pick_random() if not sound_pool.is_empty() else (sound_id if sound_id != "" else trigger_id)
+	var stream := AudioDirector.trigger_stream(last_sound)
 	_player.stream = stream
 	_player.play()
 	_sounding = stream.get_length()
-	_rings.append(0.0)
+	if rings:
+		_rings.append(0.0)
 	if visual:
 		visual.pulse = 1.0
 	AudioDirector.trigger_fired.emit(self)
@@ -68,15 +76,22 @@ func fire() -> void:
 
 ## 0..1 — насколько громко триггер сейчас звучит для Миры.
 func audible() -> float:
-	if _sounding <= 0.0 or not is_inside_tree():
+	if not is_inside_tree() or (continuous and not active) or (not continuous and _sounding <= 0.0):
 		return 0.0
 	if radius <= 0.0:
 		return 1.0
 	return clampf(1.0 - global_position.distance_to(GameState.player_pos) / radius, 0.0, 1.0)
 
 
+## Громкость для микса и разборчивости речи: фоновый звук мешает только в момент щелчка.
+func loudness() -> float:
+	if continuous and _sounding <= 0.0:
+		return 0.0
+	return audible() * factor
+
+
 func contribution() -> float:
-	return intensity * audible()
+	return intensity * factor * audible()
 
 
 func _process(dt: float) -> void:

@@ -282,7 +282,7 @@ func _process_choices(dt: float, lvl: float) -> void:
 	_refresh_t -= dt
 	var flick := _refresh_t <= 0.0
 	if flick:
-		_refresh_t = 0.15
+		_refresh_t = 0.65   # §5.1: красные варианты подменяют вежливые раз в 0,65 с
 	var p := clampf((lvl - MeltdownModel.UI_BREAK) / 30.0, 0.0, 1.0)
 	for i in _choice_labels.size():
 		var c: Dictionary = _choices[i]

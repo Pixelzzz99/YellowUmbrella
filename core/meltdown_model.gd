@@ -4,8 +4,9 @@ extends RefCounted
 
 const MAX_LEVEL := 100.0
 const UI_BREAK := 60.0          # выше — UI дрожит, реплики подменяются
+const EXTREME := 85.0           # крайние действия: «Разбить», опасный вариант у шкафа
 const LOW_STAMINA := 30.0       # ниже — триггеры действуют вдвое сильнее
-const MASK_FACTOR := 0.4        # Маска при NPC: прирост ×0.4
+const MASK_FACTOR := 0.25       # Маска при NPC: прирост ×0.25 (−75%)
 const LOW_STAMINA_FACTOR := 2.0
 const DECAY := 2.5              # спад в тишине, %/с
 const CASSETTE_DECAY := 12.0    # спад под белым шумом, %/с
@@ -41,6 +42,13 @@ func tick(dt: float, intensity: float, mask_held: bool, npcs_present: bool, cass
 		"crossed_up": prev < UI_BREAK and level >= UI_BREAK,
 		"crossed_down": prev >= UI_BREAK and level < UI_BREAK,
 	}
+
+
+## Мгновенный скачок Шкалы (красная реплика, грохот). true — Шкала дошла до 100.
+func bump(amount: float) -> bool:
+	var prev := level
+	level = clampf(level + amount, 0.0, MAX_LEVEL)
+	return level >= MAX_LEVEL and prev < MAX_LEVEL
 
 
 func is_low_stamina() -> bool:

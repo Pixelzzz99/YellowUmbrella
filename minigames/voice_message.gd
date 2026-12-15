@@ -7,7 +7,7 @@ signal finished(success: bool)
 
 const BANDS := ["Низкие", "Средние", "Высокие"]
 const HOLD_TIME := 1.4
-const TARGET := 0.9
+const TARGET := 0.8      # §5.4: ≥ 80% — полная фраза с именем, HeardMax
 
 var message := ""
 var _targets: Array[float] = []
@@ -16,6 +16,7 @@ var _wave: Control
 var _text: Label
 var _status: Label
 var _close_btn: Button
+var _quit_btn: Button
 var _voice: AudioStreamPlayer
 var _static: AudioStreamPlayer
 var _clarity := 0.0
@@ -129,6 +130,14 @@ func _build() -> void:
 	_close_btn.pressed.connect(func(): finished.emit(true); queue_free())
 	panel.add_child(_close_btn)
 
+	_quit_btn = Button.new()
+	_quit_btn.text = "Отложить"
+	_quit_btn.position = Vector2(340, 820)
+	_quit_btn.size = Vector2(200, 56)
+	_quit_btn.focus_mode = Control.FOCUS_NONE
+	_quit_btn.pressed.connect(func(): finished.emit(false); queue_free())
+	panel.add_child(_quit_btn)
+
 
 func clarity() -> float:
 	var d := 0.0
@@ -174,6 +183,7 @@ func _finish() -> void:
 	_status.text = "Голос чистый."
 	_status.add_theme_color_override("font_color", Color("9fd39a"))
 	_close_btn.visible = true
+	_quit_btn.visible = false
 
 
 func _draw_wave() -> void:

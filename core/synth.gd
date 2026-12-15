@@ -21,6 +21,10 @@ static func make(id: String) -> AudioStreamWAV:
 		"music_drone": return _drone()
 		"voice_babble": return _babble()
 		"static": return _static()
+		"tick": return _tick()
+		"drip": return _drip()
+		"tsk": return _tsk()
+		"clink": return _clink()
 	push_warning("Synth: нет генератора для '%s', тишина" % id)
 	return _to_wav(PackedFloat32Array([0.0]))
 
@@ -257,3 +261,52 @@ static func _babble() -> AudioStreamWAV:
 		var e := sin(PI * syl_t / syl_len)
 		s[i] = lp * e * 0.9
 	return _to_wav(s, true)
+
+
+## Тиканье будильника: сухой механический щелчок.
+static func _tick() -> AudioStreamWAV:
+	var s := _buf(0.12)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 53
+	for i in s.size():
+		var t := float(i) / RATE
+		var e := _env(t, 0.0004, 0.006)
+		s[i] = (sin(TAU * 2400.0 * t) * 0.5 + rng.randf_range(-1, 1) * 0.4) * e * 0.8
+	return _to_wav(s)
+
+
+## Капля в раковине: «плинк» с падающим тоном и металлическим эхом.
+static func _drip() -> AudioStreamWAV:
+	var s := _buf(0.9)
+	for i in s.size():
+		var t := float(i) / RATE
+		var v := 0.0
+		for k in 4:
+			var lt := t - k * 0.13
+			var f := 1400.0 - 500.0 * clampf(lt / 0.05, 0.0, 1.0)
+			v += sin(TAU * f * lt) * _env(lt, 0.001, 0.05) * pow(0.45, k)
+		s[i] = v * 0.7
+	return _to_wav(s)
+
+
+## Цоканье языком: короткий влажный щелчок.
+static func _tsk() -> AudioStreamWAV:
+	var s := _buf(0.18)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 61
+	var lp := 0.0
+	for i in s.size():
+		var t := float(i) / RATE
+		lp += 0.5 * (rng.randf_range(-1, 1) - lp)
+		s[i] = (lp * 0.8 + sin(TAU * 1800.0 * t) * 0.3) * _env(t, 0.0008, 0.012)
+	return _to_wav(s)
+
+
+## Ложка о тарелку: «дзинь» — несколько негармоничных обертонов.
+static func _clink() -> AudioStreamWAV:
+	var s := _buf(0.7)
+	for i in s.size():
+		var t := float(i) / RATE
+		var e := _env(t, 0.0008, 0.12)
+		s[i] = (sin(TAU * 2350.0 * t) + 0.6 * sin(TAU * 3710.0 * t) + 0.35 * sin(TAU * 5230.0 * t)) * e * 0.35
+	return _to_wav(s)

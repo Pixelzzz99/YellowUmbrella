@@ -25,10 +25,11 @@ func _process(dt: float) -> void:
 	_time += dt
 	var mouse := get_viewport().get_mouse_position()
 	var target := Vector2.ZERO
-	# В диалоге не тянем: выбирать ответ и листать реплики должно быть можно спокойно.
-	if not get_tree().paused and not GameState.modal and not DialogueManager.active:
+	# В диалоге обычно не тянем: выбирать ответ можно спокойно (кроме магнита за ужином).
+	if not get_tree().paused:
 		for s in get_tree().get_nodes_in_group("misokinesis"):
-			if not s.is_pulling():
+			if not s.is_pulling() or (GameState.modal and not s.in_modal) \
+					or (DialogueManager.active and not s.in_dialogue):
 				continue
 			var c: Vector2 = s.get_global_transform_with_canvas().origin
 			var d := mouse.distance_to(c)

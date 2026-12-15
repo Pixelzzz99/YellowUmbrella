@@ -1,61 +1,122 @@
-## Снимки экрана для визуальной проверки: godot --path . -s res://tests/screenshot.gd -- <out_dir>
+## Снимки экрана Главы 1 для визуальной проверки:
+## godot --path . -s res://tests/screenshot.gd -- <out_dir>
 extends SceneTree
+
+var out := ""
+
 
 func _initialize() -> void:
 	_run()
 
-func _shot(out: String, name: String) -> void:
+
+func _shot(name: String) -> void:
 	await RenderingServer.frame_post_draw
 	root.get_viewport().get_texture().get_image().save_png(out.path_join(name + ".png"))
 	print("saved ", name)
 
+
 func _wait(s: float) -> void:
 	await create_timer(s).timeout
 
+
+func _scene(path: String, entry := "") -> Node:
+	root.get_node("DialogueManager").abort()
+	root.get_node("GameState").entry = entry
+	change_scene_to_file(path)
+	await _wait(1.5)
+	root.get_node("DialogueManager").abort()
+	await _wait(0.2)
+	return root.get_node("GameState").current_location
+
+
 func _run() -> void:
-	var out: String = OS.get_cmdline_user_args()[0]
+	out = OS.get_cmdline_user_args()[0]
 	await process_frame
 	await process_frame
-	change_scene_to_file("res://scenes/start_menu.tscn")
-	await _wait(1.0)
-	await _shot(out, "01_menu")
-	root.get_node("GameState").reset()
-	change_scene_to_file("res://scenes/kitchen.tscn")
-	await _wait(1.5)
-	await _shot(out, "02_kitchen_intro")
-	var dm = root.get_node("DialogueManager")
-	dm.abort()
-	var k = root.get_node("GameState").current_location
-	k._on_seat("")
-	await _wait(0.5)
-	dm.abort()
-	dm.start("kitchen/dinner")
+	var gs = root.get_node("GameState")
 	var md = root.get_node("Meltdown")
-	md.model.level = 30.0
-	k.chew.start()
-	await _wait(2.5)
-	await _shot(out, "03_dinner_30")
-	md.model.level = 78.0
-	dm.abort(); dm.start_data({"start":"a","nodes":{"a":{"choices":[{"text":"Нормально.","next":"a"},{"text":"Можно я поем у себя?","distorted":"Можно вы будете жевать ПОТИШЕ?!","next":"a"}]}}}, "t")
-	await _wait(1.2)
-	await _shot(out, "04_dinner_78_underside")
-	root.get_node("AudioDirector").set_cassette(true)
-	dm.abort(); dm.start("kitchen/dinner"); 
-	await _wait(0.1)
-	dm.abort(); dm.start_data({"start":"a","nodes":{"a":{"speaker":"aunt","text":"Кстати. Звонила мать этой твоей Алисы."}}}, "t")
-	await _wait(1.5)
-	await _shot(out, "05_cassette")
-	root.get_node("AudioDirector").set_cassette(false)
+	var dm = root.get_node("DialogueManager")
+	var ov = root.get_node("Overlay")
+	gs.reset()
+	md.reset(10.0)
+	ov.set_gameplay(true)
+
+	var r = await _scene("res://scenes/room.tscn")
+	r.player.position = r.img(900, 975)
+	await _shot("c1_room")
+	dm.start("room/enter")
+	await _wait(1.0)
+	await _shot("c1_room_intro")
 	dm.abort()
-	md.model.level = 0.0
-	change_scene_to_file("res://scenes/room.tscn")
-	await _wait(1.5)
-	await _shot(out, "06_room")
-	dm.abort()
-	root.get_node("GameState").add_item("umbrella")
-	change_scene_to_file("res://scenes/yard.tscn")
-	await _wait(1.5)
-	dm.abort()
+	for id in ["batteries", "flashlight", "rag", "wrench", "hairpin", "bracelet", "note", "keys"]:
+		gs.add_item(id)
+	ov.hud.toggle_inventory(true)
+	await _wait(0.8)
+	await _shot("c2_inventory")
+	ov.hud.toggle_inventory(false)
+	gs.set_flag("photo_seen")
+	gs.set_flag("faucet_seen")
+	gs.set_flag("danya_sms")
+	gs.set_flag("HeardPark")
+	ov.notebook.open()
 	await _wait(0.3)
-	await _shot(out, "07_yard")
+	await _shot("c3_notebook")
+	ov.notebook.close()
+
+	r._on_box("")
+	await _wait(0.3)
+	dm.abort()
+	await _wait(0.8)
+	await _shot("c4_code_box")
+	for c in r.get_children():
+		if c.has_signal("finished"):
+			c.close(false)
+	r._on_wardrobe("")
+	await _wait(1.6)
+	await _shot("c5_breathing")
+	for c in r.get_children():
+		if c.has_signal("finished"):
+			c.close(false)
+
+	var h = await _scene("res://scenes/hallway.tscn", "room")
+	await _shot("c6_hallway")
+	gs.set_flag("dinner_done")
+	gs.set_flag("dinner_outcome", "B2")
+	h = await _scene("res://scenes/hallway.tscn", "kitchen")
+	await _shot("c7_hallway_uncle")
+	h._on_fusebox("flashlight")
+	await _wait(0.6)
+	root.get_node("VCursor").set_process(false)
+	root.get_node("VCursor").pos = Vector2(1045, 560)
+	await _wait(0.3)
+	await _shot("c8_fusebox")
+	root.get_node("VCursor").set_process(true)
+
+	var b = await _scene("res://scenes/bathroom.tscn", "hallway")
+	await _shot("c9_bathroom")
+	b._on_faucet("wrench")
+	await _wait(1.5)
+	await _shot("c10_catch_drop")
+
+	gs.set_flag("dinner_done", false)
+	gs.set_flag("dinner_outcome", false)
+	var k = await _scene("res://scenes/kitchen.tscn", "hallway")
+	k._on_seat("")
+	await _wait(0.3)
+	dm.abort()
+	k.chew.start()
+	md.model.level = 72.0
+	dm.start("kitchen/dinner")
+	await _wait(0.2)
+	dm.abort()
+	dm.start_data({"start": "a", "nodes": {"a": {"choices": [
+		{"text": "Извини, тёть Лер. Я просто переживаю за Алису.", "distorted": "ЗАТКНИСЬ И ПЕРЕСТАНЬ ХЛЮПАТЬ!", "next": "a"},
+		{"text": "(Промолчать)", "next": "a"}]}}}, "t")
+	await _wait(2.4)
+	await _shot("c11_dinner_72")
+	dm.abort()
+	root.get_node("AudioDirector").set_cassette(true)
+	await _wait(0.5)
+	await _shot("c12_dinner_headphones")
+	root.get_node("AudioDirector").set_cassette(false)
 	quit()

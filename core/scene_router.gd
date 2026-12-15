@@ -15,15 +15,19 @@ func _ready() -> void:
 	add_child(_rect)
 
 
-func goto(scene_id: String) -> void:
+## entry — откуда пришла Мира (id предыдущей локации): по нему локация ставит её у нужной двери.
+func goto(scene_id: String, entry := "") -> void:
 	if busy:
 		return
 	busy = true
+	GameState.entry = entry
 	await fade_to(1.0, 0.5)
 	AudioDirector.set_cassette(false)
 	DialogueManager.abort()
 	GameState.npcs_present = false
 	GameState.select_item("")
+	Overlay.hud.toggle_inventory(false)
+	Overlay.notebook.close()
 	get_tree().paused = false
 	get_tree().change_scene_to_file("res://scenes/%s.tscn" % scene_id)
 	await get_tree().process_frame

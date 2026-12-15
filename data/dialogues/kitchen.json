@@ -1,68 +1,85 @@
 {
-  "_comment": "ЧЕРНОВИК сценария. Формат описан в docs/assets-spec.md. auto — реплика идёт сама (сек. после печати), её нельзя пролистать.",
+  "_comment": "Глава 1. Кухня и мини-игра «Ужин за стеклом» (docs/chapter-1-design.md §5.1). auto — реплика идёт сама, её не пролистать. Красная реплика: distorted_set red_reply + distorted_bump 28.",
 
   "looks": {
     "fridge": "Холодильник гудит. Этот звук я почти не замечаю — он ровный.",
     "window": "Дождь. Где сейчас Алиса?",
     "clock": "Тик-так. Если вслушаться — не остановиться. Лучше не вслушиваться.",
-    "stove": "Чайник ещё тёплый.",
+    "stove": "Кастрюля супа. Чайник ещё тёплый.",
     "tv": "Телевизор без звука. Самый лучший телевизор.",
-    "aunt_pre": "Тётя Лера накладывает котлеты. Молча. Это хорошее молчание.",
+    "sink": "Буфет и раковина. Бабушкин сервиз за стеклом — его достают только по праздникам.",
+    "aunt_pre": "Тётя Лера разливает суп. Молча. Это хорошее молчание.",
     "uncle_pre": "Дядя Олег уже ест. Не дожидаясь никого.",
-    "door_locked": "Сначала ужин. Тётя не отпустит.",
-    "exit_hall": "В прихожую? Нет, ужин."
+    "aunt_A": "Тётя моет посуду и напевает. Кажется, она мной довольна. Редкость.",
+    "aunt_B": "Тётя гремит тарелками и не смотрит на меня.",
+    "after": "Ужин закончился. Пустые тарелки.",
+    "door_pre": "Сначала ужин. Тётя не отпустит."
   },
 
   "intro": {"start": "a", "nodes": {
-    "a": {"speaker": "aunt", "emotion": "smile", "text": "Мира! Ужин стынет. Садись давай.", "next": "b"},
-    "b": {"speaker": "mira_thought", "emotion": "exhausted", "text": "Только бы дядя сегодня ел тихо…", "next": "c"},
-    "c": {"speaker": "system", "text": "Кликай по полу, чтобы идти, и по предметам, чтобы осмотреть их. Сядь на свой табурет у стола.", "end": true}
+    "a": {"speaker": "aunt", "emotion": "smile", "text": "Пришла наконец. Садись, остынет.", "next": "b"},
+    "b": {"speaker": "mira_thought", "emotion": "exhausted", "text": "Только бы дядя сегодня ел тихо… Мой табурет — у стола.", "end": true}
   }},
 
   "dinner": {"start": "d1", "nodes": {
-    "d1": {"speaker": "system", "text": "Зажми ПРОБЕЛ или ПКМ — «Маска»: при людях Шкала растёт медленнее, но тает Выносливость — вернуть её можно только в Тихой зоне. TAB — кассета с белым шумом: тишина, но ты не услышишь ни слова.", "next": "d2"},
-    "d2": {"speaker": "uncle", "emotion": "chewing", "text": "М-м. Котлеты сегодня — во.", "auto": 2.5, "events": [{"type": "start_trigger", "id": "chew"}], "next": "d3"},
-    "d3": {"speaker": "aunt", "emotion": "smile", "text": "Ешь, пока горячее. Как в школе?", "auto": 2.0, "next": "d4"},
+    "d1": {"speaker": "system", "text": "Держи ПРОБЕЛ или ПКМ — Маска: Шкала растёт вчетверо медленнее, но тает Выносливость. E — наушники: тихо, но слов не разобрать, и тётя это заметит.", "next": "d2"},
+    "d2": {"speaker": "uncle", "emotion": "chewing", "text": "Ну. Приятного.", "auto": 2.0, "events": [{"type": "start_trigger", "id": "chew"}], "next": "d3"},
+    "d3": {"speaker": "aunt", "emotion": "annoyed", "text": "Мира, сядь нормально. Опять с кислой миной сидишь.", "auto": 2.6, "events": [{"type": "start_trigger", "id": "tsk"}], "next": "d4"},
     "d4": {"emotion": "disgust", "choices": [
-      {"text": "Нормально.", "next": "d5"},
-      {"text": "Можно я поем у себя в комнате?", "next": "d4b",
-       "distorted": "Можно вы будете жевать ПОТИШЕ?!", "distorted_next": "d4c",
-       "distorted_set": {"rel": {"uncle": -1, "aunt": -1}, "snapped_at_dinner": true}}
+      {"text": "Извини, тёть Лер. Я просто переживаю за Алису.", "next": "d5",
+       "distorted": "ЗАТКНИСЬ И ПЕРЕСТАНЬ ХЛЮПАТЬ!", "distorted_next": "s1",
+       "distorted_set": {"red_reply": true}, "distorted_bump": 28},
+      {"text": "(Промолчать)", "next": "d5"}
     ]},
-    "d4b": {"speaker": "aunt", "emotion": "annoyed", "text": "Опять капризы. Мы семья, едим вместе.", "auto": 2.5, "next": "d5"},
-    "d4c": {"speaker": "uncle", "emotion": "angry", "text": "Чего?! Ты как со старшими разговариваешь?", "auto": 2.5, "next": "d4d"},
-    "d4d": {"speaker": "aunt", "emotion": "disappointed", "text": "Не обращай внимания, Олег. Возраст у неё такой.", "auto": 2.5, "next": "d5"},
-    "d5": {"speaker": "uncle", "emotion": "smug", "text": "Это всё телефоны ваши. В наше время никаких «не переношу звуков» не было.", "auto": 3.0, "next": "d6"},
-    "d6": {"speaker": "aunt", "emotion": "annoyed", "text": "Придурь это, а не болезнь. Потерпит.", "auto": 2.5, "events": [{"type": "start_trigger", "id": "slurp"}], "next": "d7"},
-    "d7": {"branch": {"if": {"$cassette": true}, "then": "d7c", "else": "d8"}},
-    "d7c": {"speaker": "aunt", "emotion": "annoyed", "text": "Ты что, в наушниках за столом?! Сними сейчас же!", "auto": 2.5, "set": {"rel": {"aunt": -1}, "cassette_at_dinner": true}, "next": "d7d"},
-    "d7d": {"speaker": "uncle", "emotion": "annoyed", "text": "Во-во. Сидит, как глухая. Мы для кого тут разговариваем?", "auto": 2.5, "set": {"rel": {"uncle": -1}}, "next": "d8"},
-    "d8": {"speaker": "aunt", "emotion": "sipping", "text": "Кстати. Звонила мать этой твоей Алисы.", "auto": 2.0, "next": "d9"},
-    "d9": {"speaker": "aunt", "emotion": "worried", "text": "Спрашивала, не у нас ли она ночует. Говорит, третий день дома нет.", "auto": 3.5, "clue": "alisa_missing_heard", "next": "d10"},
-    "d10": {"emotion": "panic", "choices": [
-      {"text": "Третий день?! Что вы ей сказали?", "next": "d11"},
-      {"text": "…", "next": "d11",
-       "distorted": "И вы просто СИДИТЕ и ЖУЁТЕ?!", "distorted_next": "d10c",
-       "distorted_set": {"rel": {"aunt": -2}, "snapped_at_dinner": true}}
+    "d5": {"speaker": "aunt", "emotion": "disappointed", "text": "Переживает она. Мать её сама виновата — распустила девку.", "auto": 3.0, "next": "d6"},
+    "d6": {"speaker": "uncle", "emotion": "chewing", "text": "Видели её, кстати, позавчера у парка. Колька из третьего подъезда говорил.", "auto": 3.4, "clue": "HeardPark", "next": "d7"},
+    "d7": {"speaker": "mira_thought", "emotion": "panic", "text": "У парка?..", "auto": 1.6, "next": "d8"},
+    "d8": {"emotion": "panic", "choices": [
+      {"text": "А полиция? Её ведь ищут?", "next": "d9",
+       "distorted": "ВЫ МОЖЕТЕ ЖЕВАТЬ С ЗАКРЫТЫМ РТОМ?!", "distorted_next": "s1",
+       "distorted_set": {"red_reply": true}, "distorted_bump": 28},
+      {"text": "(Ковырять суп)", "next": "d9"}
     ]},
-    "d10c": {"speaker": "aunt", "emotion": "annoyed", "text": "Не смей так со мной разговаривать!", "auto": 2.5, "next": "d11"},
-    "d11": {"speaker": "aunt", "emotion": "disappointed", "text": "Сказала, что не у нас. Найдётся, куда денется. Вся в мать.", "auto": 3.0, "next": "d12"},
-    "d12": {"speaker": "uncle", "emotion": "laughing", "text": "Небось с хахалем своим укатила. Видел я его машину — чёрная «Приора».", "auto": 3.5, "clue": "heard_priora", "next": "d13"},
-    "d13": {"speaker": "uncle", "emotion": "chewing", "text": "Лер, чай подлей-ка.", "auto": 2.0, "next": "d14"},
-    "d14": {"speaker": "aunt", "emotion": "neutral", "text": "Всё, доедай и иди к себе. Тарелку за собой помой.", "auto": 2.5,
-      "events": [{"type": "stop_trigger", "id": "chew"}, {"type": "stop_trigger", "id": "slurp"}], "end": true}
+    "d9": {"speaker": "aunt", "emotion": "neutral", "text": "Какая полиция. Родителям всё равно — заявление даже не писали.", "auto": 3.2, "clue": "HeardPolice", "next": "d10"},
+    "d10": {"speaker": "uncle", "emotion": "laughing", "text": "Нагуляется — вернётся. Вся в мать.", "auto": 2.6, "next": "d11"},
+    "d11": {"emotion": "disgust", "choices": [
+      {"text": "Можно я пойду к себе? Спасибо, было вкусно.", "next": "d12",
+       "distorted": "ДА ЧТОБ ВЫ ПОДАВИЛИСЬ!", "distorted_next": "s1",
+       "distorted_set": {"red_reply": true}, "distorted_bump": 28}
+    ]},
+    "d12": {"speaker": "aunt", "emotion": "neutral", "text": "Иди уж. Тарелку в раковину поставь.", "auto": 2.2,
+      "events": [{"type": "stop_trigger", "id": "chew"}, {"type": "stop_trigger", "id": "tsk"}], "end": true},
+
+    "s1": {"speaker": "uncle", "emotion": "angry", "text": "Чего?! Ты как с нами разговариваешь?!", "auto": 2.2,
+      "events": [{"type": "stop_trigger", "id": "chew"}, {"type": "stop_trigger", "id": "tsk"}], "next": "s2"},
+    "s2": {"speaker": "aunt", "emotion": "annoyed", "text": "Мы её кормим, поим, а она… Вон из-за стола!", "auto": 2.4, "end": true}
   }},
 
-  "after_dinner": {"start": "a", "nodes": {
-    "a": {"branch": {"if": {"alisa_missing_heard": true}, "then": "h", "else": "n"}},
-    "h": {"speaker": "mira_thought", "emotion": "sad", "text": "Алисы нет три дня. И никому нет дела. Надо проверить телефон — может, она писала.", "end": true},
-    "n": {"speaker": "mira_thought", "emotion": "numb", "text": "Что тётя сказала про Алису? Я не расслышала… Надо проверить телефон.", "end": true}
+  "headphones": {"start": "a", "nodes": {
+    "a": {"speaker": "aunt", "emotion": "annoyed", "text": "Ты что, в наушниках за столом?! А ну сними сейчас же!", "end": true}
+  }},
+
+  "after_A": {"start": "a", "nodes": {
+    "a": {"speaker": "aunt", "emotion": "smile", "text": "Вот, можешь ведь вести себя нормально, когда хочешь.", "next": "b"},
+    "b": {"speaker": "uncle", "emotion": "neutral", "text": "Всё, я в зал. Там футбол.", "next": "c"},
+    "c": {"speaker": "mira_thought", "emotion": "relief", "text": "Выдержала. Дядя ушёл, тётя моет посуду. Ключи в прихожей — свободны.", "end": true}
+  }},
+
+  "after_B1": {"start": "a", "nodes": {
+    "a": {"speaker": "aunt", "emotion": "annoyed", "text": "Всё, хватит! Сидит, как глухая. Олег, проследи, чтобы она никуда не делась.", "next": "b"},
+    "b": {"speaker": "uncle", "emotion": "annoyed", "text": "Прослежу. Постою в прихожей — мимо не проскочит.", "next": "c"},
+    "c": {"speaker": "mira_thought", "emotion": "sulky", "text": "Он будет у вешалки. С ключами.", "end": true}
+  }},
+
+  "after_B2": {"start": "a", "nodes": {
+    "a": {"speaker": "uncle", "emotion": "angry", "text": "Всё. Никуда ты сегодня не пойдёшь. Встану у двери — посмотрим.", "next": "b"},
+    "b": {"speaker": "mira_thought", "emotion": "crying", "text": "Опять. Опять я всё испортила. А ключи — у вешалки, рядом с ним.", "end": true}
   }},
 
   "meltdown": {"start": "a", "nodes": {
     "a": {"speaker": "mira", "emotion": "rage", "text": "ХВАТИТ! ХВАТИТ ЧАВКАТЬ! Я НЕ МОГУ!", "auto": 1.8, "next": "b"},
-    "b": {"speaker": "uncle", "emotion": "angry", "text": "Ты в своём уме?!", "auto": 1.5, "next": "c"},
-    "c": {"speaker": "aunt", "emotion": "annoyed", "text": "Марш в комнату! И без ужина!", "auto": 2.0, "next": "d"},
+    "b": {"speaker": "system", "text": "Мира вскакивает. Тарелка опрокидывается — суп растекается по клеёнке.", "auto": 2.0, "next": "c"},
+    "c": {"speaker": "uncle", "emotion": "angry", "text": "Ты в своём уме?!", "auto": 1.5, "next": "d"},
     "d": {"speaker": "mira_thought", "emotion": "crying", "text": "Опять. Опять это случилось.", "auto": 2.0, "end": true}
   }}
 }

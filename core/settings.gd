@@ -53,7 +53,9 @@ func save_settings() -> void:
 
 func _setup_input() -> void:
 	_action("mask", [_key(KEY_SPACE), _mouse(MOUSE_BUTTON_RIGHT)])
-	_action("cassette", [_key(KEY_TAB)])
+	_action("cassette", [_key(KEY_E)])       # плеер с белым шумом
+	_action("notebook", [_key(KEY_TAB)])
+	_action("inventory", [_key(KEY_Q)])
 	_action("pause", [_key(KEY_ESCAPE)])
 
 

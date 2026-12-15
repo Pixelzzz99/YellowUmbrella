@@ -5,6 +5,7 @@ extends SceneTree
 const MeltdownModelT := preload("res://core/meltdown_model.gd")
 const SubtitleFilterT := preload("res://core/subtitle_filter.gd")
 const DialogueRunnerT := preload("res://core/dialogue_runner.gd")
+const RulesT := preload("res://core/chapter1_rules.gd")
 
 var _failed := 0
 var _passed := 0
@@ -14,6 +15,7 @@ func _init() -> void:
 	_test_meltdown()
 	_test_subtitles()
 	_test_runner()
+	_test_chapter1()
 	_test_content()
 	print("\n%d passed, %d failed" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
@@ -45,7 +47,7 @@ func _test_meltdown() -> void:
 
 	m = MeltdownModelT.new()
 	_run(m, 2.0, 10.0, true, true)
-	check(absf(m.level - 8.0) < 0.5, "Маска при NPC: ×0.4 → ~8%")
+	check(absf(m.level - 5.0) < 0.5, "Маска при NPC: ×0.25 → ~5%")
 
 	m = MeltdownModelT.new()
 	_run(m, 2.0, 10.0, true, false)
@@ -73,6 +75,12 @@ func _test_meltdown() -> void:
 	check(ev.count("meltdown") == 1, "Срыв срабатывает ровно один раз на 100%")
 	check(ev.count("crossed_up") == 1, "порог 60% пересечён вверх один раз")
 	check(m.level == 100.0, "Шкала ограничена 100")
+
+	m = MeltdownModelT.new()
+	m.level = 80.0
+	check(m.bump(28.0) and m.level == 100.0, "красная реплика +28 с 80% → Срыв")
+	check(not m.bump(5.0), "повторный скачок на 100% — не новый Срыв")
+	check(MeltdownModelT.EXTREME == 85.0 and MeltdownModelT.UI_BREAK == 60.0, "пороги 60/85")
 
 	m = MeltdownModelT.new()
 	m.set_max_stamina(75.0)
@@ -128,6 +136,28 @@ func _test_runner() -> void:
 	r = DialogueRunnerT.new(data, chk)
 	r.start()
 	check(r.next().get("text") == "c", "ветвление then")
+
+
+func _test_chapter1() -> void:
+	var R = RulesT
+	check(R.dinner_outcome(false, false, false) == "A", "ужин без красных реплик и Срыва → А")
+	check(R.dinner_outcome(true, false, false) == "B2", "красная реплика → Б2")
+	check(R.dinner_outcome(false, true, false) == "B2", "Срыв за ужином → Б2")
+	check(R.dinner_outcome(false, false, true) == "B1", "не сняла наушники → Б1")
+	check(R.branch1_delta("A") == 2 and R.branch1_delta("B1") == -1 and R.branch1_delta("B2") == -2, "Branch1: +2 / −1 / −2")
+	check(R.keys_block(false, "", false) == "dinner", "ключи до ужина заблокированы Лерой")
+	check(R.keys_block(true, "A", false) == "", "путь А: ключи свободны")
+	check(R.keys_block(true, "B1", false) == "uncle", "путь Б: Олег у вешалки")
+	check(R.keys_block(true, "B2", true) == "", "путь Б: после щитка ключи доступны")
+	check(not R.wardrobe_extreme(84.9) and R.wardrobe_extreme(85.0), "шкаф: опасный выбор с 85%")
+	check(R.alarm_smash(90.0) and not R.alarm_smash(60.0), "будильник: «Разбить» с 85%")
+	check(R.code_ok([1, 4, 7]) and not R.code_ok([7, 4, 1]), "код шкатулки 1-4-7")
+	check(R.danya_reply("warm") == {"Branch3_DanyaScore": 1, "DanyaHasThermos": true}, "тёплый ответ Дане: +1 и термос")
+	check(R.danya_reply("dry")["Branch3_DanyaScore"] == -1, "сухой ответ: −1")
+	check(R.danya_reply("ignore")["Branch3_DanyaScore"] == 0, "игнор: 0")
+	check(R.EXIT_FLAGS.size() == 9, "9 сохраняемых флагов + MeltdownCount и Guilt из счётчиков")
+	# Батарея: стартовый заряд около 40 с белого шума, пачка из будильника — ещё ~1,8 мин.
+	check(absf(R.START_BATTERY / R.BATTERY_DRAIN - 41.7) < 1.0, "25% заряда ≈ 42 с шума")
 
 
 ## Все ссылки next/then/else/choices в JSON-диалогах указывают на существующие узлы.

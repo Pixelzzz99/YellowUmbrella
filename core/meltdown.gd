@@ -23,8 +23,9 @@ func _ready() -> void:
 	AudioDirector.trigger_fired.connect(_on_trigger_fired)
 
 
-func reset() -> void:
+func reset(start_level := 0.0) -> void:
 	model = MeltdownModel.new()
+	model.level = start_level
 	underside = 0.0
 	_pulse = 0.0
 	locked = false
@@ -45,6 +46,23 @@ func apply_guilt() -> void:
 func recover(to_level: float = 35.0) -> void:
 	model.level = to_level
 	locked = false
+
+
+## Скачок Шкалы из сюжета. Доход до 100% запускает Срыв, как и от триггеров.
+func bump(amount: float) -> void:
+	var prev := model.level
+	var hit := model.bump(amount)
+	if prev < MeltdownModel.UI_BREAK and model.level >= MeltdownModel.UI_BREAK:
+		threshold_crossed.emit(true)
+	elif prev >= MeltdownModel.UI_BREAK and model.level < MeltdownModel.UI_BREAK:
+		threshold_crossed.emit(false)
+	if hit and enabled and not locked:
+		locked = true
+		meltdown_triggered.emit()
+
+
+func add_stamina(amount: float) -> void:
+	model.stamina = minf(model.max_stamina, model.stamina + amount)
 
 
 func rest() -> void:
