@@ -48,6 +48,14 @@ func _run() -> void:
 	await _wait(1.0)
 	await _shot("c1_room_intro")
 	dm.abort()
+	gs.set_flag("danya_sms")
+	dm.start("room/phone")
+	await _wait(0.4)
+	dm.advance(true)   # «Телефон. 5 сообщений…» → выбор из 4 ответов
+	await _wait(0.4)
+	await _shot("c1b_phone_choices")
+	dm.abort()
+	gs.set_flag("danya_sms", false)
 	for id in ["batteries", "flashlight", "rag", "wrench", "hairpin", "bracelet", "note", "keys"]:
 		gs.add_item(id)
 	ov.hud.toggle_inventory(true)

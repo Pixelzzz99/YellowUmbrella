@@ -9,6 +9,7 @@ const HEARD_THRESHOLD := 0.6
 # Окно ниже и тоньше, чтобы сцена (ноги, персонажи у пола) оставалась видна.
 const BOX_TOP := -228.0
 const BOX_BOTTOM := -22.0
+const CHOICE_ROW := 50.0        # высота строки ответа (40 + отступ 10)
 
 var mode := ""  # "", "line", "choices"
 var _root: Control
@@ -23,6 +24,7 @@ var _hint: Label
 var _choices_box: VBoxContainer
 var _choice_labels: Array[Label] = []
 var _choices: Array = []
+var _grow := 0.0                # насколько окно выросло вверх, чтобы влезли все ответы
 var _distorted_now: Array[bool] = []
 var _flee: Array[Vector2] = []   # смещение «вежливых» реплик, убегающих от курсора при Шкале >60%
 
@@ -175,6 +177,7 @@ func show_line(n: Dictionary) -> void:
 	_auto_t = float(n.get("auto", -1.0))
 	_apply_speaker(n)
 	_choices_box.visible = false
+	_grow = 0.0
 	_text.visible = true
 	_hint.text = "" if _auto_t >= 0.0 else "клик — дальше"
 	_root.visible = true
@@ -207,6 +210,8 @@ func show_choices(n: Dictionary, choices: Array) -> void:
 		_distorted_now.append(false)
 		_flee.append(Vector2.ZERO)
 	_choices_box.visible = true
+	# 54 — отступ сверху до первого ответа, 40 — место под подсказку снизу
+	_grow = maxf(0.0, 54.0 + choices.size() * CHOICE_ROW + 40.0 - (BOX_BOTTOM - BOX_TOP))
 	_hint.text = "выбери ответ"
 	_root.visible = true
 
@@ -232,7 +237,7 @@ func _process(dt: float) -> void:
 	var dy := randf_range(-amp, amp)
 	_panel.offset_left = 60 + dx
 	_panel.offset_right = -60 + dx
-	_panel.offset_top = BOX_TOP + dy
+	_panel.offset_top = BOX_TOP - _grow + dy
 	_panel.offset_bottom = BOX_BOTTOM + dy
 
 	if mode == "line":
