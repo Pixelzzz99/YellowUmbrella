@@ -1,6 +1,8 @@
 [
-  {"op": "copy", "src": "res://Files/BG02_kitchen.png.png", "dst": "res://assets/bg/kitchen.png"},
-  {"op": "copy", "src": "res://Files/BG02_kitchen_underside.png", "dst": "res://assets/bg/kitchen_underside.png"},
+  {"op": "copy", "src": "res://Files/kitchen_v2/BG02_kitchen_empty.png", "dst": "res://assets/bg/kitchen.png", "size": [2172, 724]},
+  {"op": "copy", "src": "res://Files/kitchen_v2/BG02_kitchen_underside_empty.png", "dst": "res://assets/bg/kitchen_underside.png", "size": [2172, 724]},
+  {"op": "item", "src": "res://Files/kitchen_v2/kitchen_table.png", "dst": "res://assets/props/kitchen_table.png", "max_size": 1600},
+  {"op": "item", "src": "res://Files/kitchen_v2/kitchen_stool.png", "dst": "res://assets/props/kitchen_stool.png", "max_size": 600},
 
   {"op": "strip", "src": "res://Files/persons/v2/mira_walk.png", "cols": 6, "rows": 1,
    "pick": [0, 1, 2, 3, 4, 5], "dst_pattern": "res://assets/characters/mira_walk_%d.png",

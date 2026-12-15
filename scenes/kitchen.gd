@@ -4,11 +4,23 @@
 ## Исходы: А (выдержала), Б1 (не сняла наушники за 3 с), Б2 (красная реплика или Срыв).
 extends Location
 
-const SEAT_Y := 434.0           # высота сидений табуретов на арте (px исходника)
-const MIRA_SEAT_Y := 450.0      # табурет Миры стоит ближе к зрителю — сиденье ниже
+# Фон кухни пустой: стол и табуреты — отдельные слои, ставятся кодом (_layout).
+const FLOOR_Y := 585.0          # пол под столом и табуретами Леры/Олега (px фона)
+const MIRA_FLOOR_Y := 605.0     # табурет Миры ближе к зрителю
+const TABLE_CX := 1130.0        # центр стола — под окном (px фона)
+const HAND_Y := 405.0           # предплечья на сидячих спрайтах (холст 640×680)
+const KNEE_X := {"aunt": 450.0, "uncle": 395.0}   # колени на холсте (лицом вправо)
+const KNEES_UNDER := 60.0       # насколько колени уходят под клеёнку (мир)
+# Разметка спрайтов-пропов (px текстуры)
+const TABLE_EDGE := 300.0       # передний край столешницы
+const TABLE_FLOOR := 790.0      # низ ножек
+const STOOL_SEAT := 60.0        # середина сиденья табурета
+const STOOL_FLOOR := 600.0
 const WORDS := {"chew": ["ЧАВК!", "ХЛЮП!"], "slurp": ["СЁРБ!", "ХЛЮП!"], "clink": ["ДЗИНЬ!"]}
 
 var aunt: GameCharacter
+var mira_seat := Vector2.ZERO   # куда сажать Миру (мир)
+var table_rect := Rect2()       # клеёнка стола (мир)
 var uncle: GameCharacter
 var chew: TriggerSource
 var tsk: TriggerSource
@@ -34,16 +46,18 @@ func _setup() -> void:
 	AudioDirector.play_ambience("amb_kitchen")
 	var done: bool = GameState.get_flag("dinner_done")
 
-	aunt = add_character("aunt", "Тётя Лера", Color("8d7a96"), img(842, SEAT_Y), 620.0, true)
+	aunt = add_character("aunt", "Тётя Лера", Color("8d7a96"), img(0, FLOOR_Y), 620.0, true)
 	aunt.facing = 1
 	if not done:
-		uncle = add_character("uncle", "Дядя Олег", Color("7a6150"), img(1420, SEAT_Y), 660.0, true)
+		uncle = add_character("uncle", "Дядя Олег", Color("7a6150"), img(0, FLOOR_Y), 660.0, true)
 		uncle.facing = -1
+	_layout()
+	if uncle:
 		# Кольца звука — у рта. Звук каждый раз свой: чавк, сёрб, ложкой о тарелку.
 		chew = add_trigger("chew", uncle, _mouth(uncle, Vector2(372, 288), Vector2(0, -255)), 16.0, 1600.0, Vector2(1.5, 2.2))
 		chew.sound_pool = ["chew", "chew", "slurp", "clink"]
 		plate_magnet = MisokinesisSource.new()
-		plate_magnet.position = img(1310, 470)
+		plate_magnet.position = uncle.position + Vector2(-(KNEE_X.uncle - uncle.sit_anchor.x) * uncle.frame_scale() - 60, -(uncle.sit_anchor.y - HAND_Y) * uncle.frame_scale())
 		plate_magnet.radius = 460.0
 		plate_magnet.strength = 0.45
 		plate_magnet.swirl = 40.0
@@ -70,10 +84,11 @@ func _setup() -> void:
 	add_hotspot("clock", "Часы", img_rect(1471, 22, 1591, 217), null, func(i): _look_or_reject(i, "clock"))
 	add_hotspot("fridge", "Холодильник", img_rect(1613, 163, 1868, 575), img(1700, 640), func(i): _look_or_reject(i, "fridge"))
 	add_hotspot("tv", "Телевизор", img_rect(1971, 11, 2150, 141), null, func(i): _look_or_reject(i, "tv"))
-	add_hotspot("aunt", "Тётя Лера", img_rect(790, 215, 990, 560), img(820, 620), _on_aunt)
+	add_hotspot("aunt", "Тётя Лера", _body_rect(aunt), Vector2(aunt.position.x - 120, img(0, 640).y), _on_aunt)
 	if uncle:
-		add_hotspot("uncle", "Дядя Олег", img_rect(1215, 215, 1465, 560), img(1480, 620), _on_uncle)
-	add_hotspot("seat", "Мой табурет", img_rect(1059, 420, 1184, 575), img(1121, 625), _on_seat)
+		add_hotspot("uncle", "Дядя Олег", _body_rect(uncle), Vector2(uncle.position.x + 120, img(0, 640).y), _on_uncle)
+	add_hotspot("seat", "Мой табурет", Rect2(mira_seat + Vector2(-80, -20), Vector2(160, img(0, MIRA_FLOOR_Y).y - mira_seat.y + 20)),
+		Vector2(mira_seat.x, img(0, 640).y), _on_seat)
 	_build_fx()
 
 
@@ -100,6 +115,69 @@ func _build_fx() -> void:
 	_demand.visible = false
 	_fx.add_child(_demand)
 	AudioDirector.trigger_fired.connect(_on_trigger_fired)
+
+
+## Стол и табуреты: ступни на полу, колени Леры и Олега под клеёнкой, руки на столешнице.
+## Слои: верх стола → табуреты → Лера/Олег → свес клеёнки с ножками → табурет Миры → Мира.
+func _layout() -> void:
+	var floor_y := img(0, FLOOR_Y).y
+	for c in [aunt, uncle]:
+		if c:
+			c.position.y = floor_y - (c.sit_feet.y - c.sit_anchor.y) * c.frame_scale()
+	var ka := aunt.frame_scale()
+	var edge_y := aunt.position.y - (aunt.sit_anchor.y - HAND_Y) * ka
+	var tex := AssetLoader.texture("props/kitchen_table.png")
+	var ts := (floor_y - edge_y) / (TABLE_FLOOR - TABLE_EDGE)
+	var tsize := tex.get_size() * ts
+	var top_left := Vector2(img(TABLE_CX, 0).x - tsize.x / 2.0, floor_y - tsize.y)
+	table_rect = Rect2(top_left, tsize)
+	_table_part(tex, ts, top_left, Rect2(0, 0, tex.get_width(), TABLE_EDGE), 0)
+	aunt.position.x = top_left.x + KNEES_UNDER - (KNEE_X.aunt - aunt.sit_anchor.x) * ka
+	if uncle:
+		uncle.position.x = top_left.x + tsize.x - KNEES_UNDER + (KNEE_X.uncle - uncle.sit_anchor.x) * uncle.frame_scale()
+	for c in [aunt, uncle]:
+		if c:
+			_stool(c.position + Vector2(-12 * c.facing, 0), floor_y, 0)
+	_table_part(tex, ts, top_left + Vector2(0, TABLE_EDGE * ts), Rect2(0, TABLE_EDGE, tex.get_width(), tex.get_height() - TABLE_EDGE), 1)
+	# Мира садится спиной к зрителю перед столом; её табурет — поверх свеса клеёнки.
+	var mira_floor := img(0, MIRA_FLOOR_Y).y
+	var km := 540.0 * depth_scale(mira_floor - 120.0) / GameCharacter.FIG_H * 1.1   # рост Миры из spawn_player
+	var mira_feet: Vector2 = GameCharacter.SIT_FEET.mira
+	var mira_anchor: Vector2 = GameCharacter.SIT_ANCHORS.mira
+	mira_seat = Vector2(img(TABLE_CX, 0).x - 55 * km, mira_floor - (mira_feet.y - mira_anchor.y) * km)
+	_stool(mira_seat + Vector2(-10, 0), mira_floor, 1)
+
+
+func _table_part(tex: Texture2D, k: float, at: Vector2, region: Rect2, z: int) -> void:
+	var sp := Sprite2D.new()
+	sp.texture = tex
+	sp.centered = false
+	sp.region_enabled = true
+	sp.region_rect = region
+	sp.scale = Vector2(k, k)
+	sp.position = at
+	sp.z_index = z
+	sp.add_to_group("tinted")
+	add_child(sp)
+
+
+func _stool(seat: Vector2, floor_y: float, z: int) -> void:
+	var tex := AssetLoader.texture("props/kitchen_stool.png")
+	var k := (floor_y - seat.y) / (STOOL_FLOOR - STOOL_SEAT)
+	var sp := Sprite2D.new()
+	sp.texture = tex
+	sp.centered = false
+	sp.scale = Vector2(k, k)
+	sp.position = Vector2(seat.x - tex.get_width() * k / 2.0, seat.y - STOOL_SEAT * k)
+	sp.z_index = z
+	sp.add_to_group("tinted")
+	add_child(sp)
+
+
+func _body_rect(c: GameCharacter) -> Rect2:
+	var k := c.frame_scale()
+	var top := c.position.y - (c.sit_anchor.y - 200) * k
+	return Rect2(c.position.x - 110, top, 220, c.position.y - top + 60)
 
 
 ## Точка рта для колец звука: по сидячему спрайту, если он есть, иначе запасное смещение.
@@ -154,7 +232,7 @@ func _on_seat(item: String) -> void:
 	player.seated = true
 	player.facing = 1
 	player.sit_scale = 1.1
-	player.position = img(1123, MIRA_SEAT_Y)
+	player.position = mira_seat
 	plate_magnet.active = true
 	for h in hotspots:
 		h.enabled = false
@@ -233,7 +311,7 @@ func _end_dinner(meltdown: bool) -> void:
 	tsk.stop()
 	plate_magnet.active = false
 	player.seated = false
-	player.position = img(1121, 640)
+	player.position = Vector2(mira_seat.x, img(0, 640).y)
 	var outcome := Chapter1Rules.dinner_outcome(GameState.get_flag("red_reply"), meltdown,
 		GameState.get_flag("kept_headphones"))
 	GameState.set_flag("dinner_outcome", outcome)

@@ -183,7 +183,7 @@ func _process(_dt: float) -> void:
 	_backdrop.queue_redraw()
 	var tint := ambient * Color.WHITE.lerp(UNDERSIDE_TINT, Meltdown.underside)
 	for c in get_children():
-		if c is GameCharacter or c is Prop:
+		if c is GameCharacter or c is Prop or c.is_in_group("tinted"):
 			c.modulate = tint
 
 
