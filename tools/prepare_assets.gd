@@ -85,8 +85,20 @@ func _op_grid(e: Dictionary) -> void:
 	if img == null:
 		return
 	var cells := _cells(img, int(e.cols), int(e.rows))
+	# "inset": отрезать столько px с каждого края ячейки (следы линий сетки)
+	var inset := int(e.get("inset", 0))
 	for i in min(cells.size(), e.names.size()):
-		var cell: Image = key_paper(cells[i])
+		var src_cell: Image = cells[i]
+		if inset > 0:
+			src_cell = src_cell.get_region(Rect2i(inset, inset,
+				src_cell.get_width() - inset * 2, src_cell.get_height() - inset * 2))
+		var cell: Image = key_paper(src_cell)
+		# "max_size": как у "item" — обрезка по содержимому и ограничение размера
+		if e.has("max_size"):
+			cell = cell.get_region(cell.get_used_rect())
+			var k := minf(1.0, float(e.max_size) / maxf(cell.get_width(), cell.get_height()))
+			if k < 1.0:
+				cell.resize(int(cell.get_width() * k), int(cell.get_height() * k), Image.INTERPOLATE_LANCZOS)
 		_save(cell, e.dst_dir + e.names[i] + ".png")
 
 

@@ -55,5 +55,22 @@
   {"op": "item", "src": "res://Files/items/lighter.png", "dst": "res://assets/items/lighter.png", "max_size": 240},
   {"op": "item", "src": "res://Files/items/icon_umbrella.png", "dst": "res://assets/items/icon_umbrella.png", "max_size": 160},
   {"op": "item", "src": "res://Files/items/icon_lighter.png", "dst": "res://assets/items/icon_lighter.png", "max_size": 160},
-  {"op": "item", "src": "res://Files/items/cassette_player.png", "dst": "res://assets/items/cassette_player.png", "max_size": 200}
+  {"op": "item", "src": "res://Files/items/cassette_player.png", "dst": "res://assets/items/cassette_player.png", "max_size": 200},
+
+  {"op": "copy", "src": "res://Files/BG03_room_ch1.png", "dst": "res://assets/bg/room_ch1.png"},
+  {"op": "copy", "src": "res://Files/BG03_room_ch1_underside.png", "dst": "res://assets/bg/room_ch1_underside.png", "size": [1920, 1072]},
+  {"op": "copy", "src": "res://Files/BG05_hallway.png", "dst": "res://assets/bg/hallway.png"},
+  {"op": "copy", "src": "res://Files/BG05_hallway_underside.png", "dst": "res://assets/bg/hallway_underside.png", "size": [1920, 1072]},
+  {"op": "copy", "src": "res://Files/BG06_bathroom.png", "dst": "res://assets/bg/bathroom.png"},
+  {"op": "copy", "src": "res://Files/BG06_bathroom_underside.png", "dst": "res://assets/bg/bathroom_underside.png", "size": [1920, 1072]},
+
+  {"op": "grid", "src": "res://Files/items/ch1_items_sheet.png", "cols": 4, "rows": 2, "inset": 24, "max_size": 160,
+   "names": ["icon_batteries", "icon_flashlight", "icon_rag", "icon_wrench",
+             "icon_hairpin", "icon_bracelet", "icon_keys", "icon_note"],
+   "dst_dir": "res://assets/items/"},
+
+  {"op": "copy", "src": "res://Files/closeups/faucet.png", "dst": "res://assets/closeups/faucet.png"},
+  {"op": "copy", "src": "res://Files/closeups/code_box.png", "dst": "res://assets/closeups/code_box.png"},
+  {"op": "copy", "src": "res://Files/closeups/fusebox.png", "dst": "res://assets/closeups/fusebox.png"},
+  {"op": "copy", "src": "res://Files/closeups/wardrobe_inside.png", "dst": "res://assets/closeups/wardrobe_inside.png"}
 ]
