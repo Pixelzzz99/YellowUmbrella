@@ -145,6 +145,14 @@ func _header(s: Rect2, title: String, with_back: bool) -> float:
 
 func _paint_list(s: Rect2) -> void:
 	var y := _header(s, str(ui.get("title", "Сообщения")), false)
+	# Память забита: до ужина — предупреждение, после — отчёт автоочистки (голосовое стёрто).
+	var cleaned: bool = GameState.get_flag("dinner_done")
+	var note := str(ui.get("memory_cleaned" if cleaned else "memory_full", ""))
+	if note != "":
+		var nr := Rect2(s.position.x, y, s.size.x, 34)
+		canvas.draw_rect(nr, Color(C_BAD, 0.16))
+		_text(nr.position + Vector2(0, 23), note, 16, C_BAD.lightened(0.25), s.size.x)
+		y = nr.end.y
 	var rows: Array = []
 	if has_danya():
 		rows.append(["danya", Color("6b8f5e"), _danya_preview(), not GameState.get_flag("danya_read")])
@@ -189,15 +197,16 @@ func _paint_alisa(s: Rect2) -> void:
 		_hover(vr)
 		_buttons.append([vr, play_voice])
 	var pc := vr.position + Vector2(36, 33)
-	canvas.draw_circle(pc, 20.0, C_BAD if _broken > 0.0 else C_ACCENT)
+	var gone: bool = GameState.get_flag("dinner_done")   # автоочистка стёрла файл, пока Мира ужинала
+	canvas.draw_circle(pc, 20.0, C_BAD if gone else C_ACCENT)
 	canvas.draw_colored_polygon(PackedVector2Array([pc + Vector2(-6, -10), pc + Vector2(-6, 10), pc + Vector2(10, 0)]), C_BG)
 	for i in 22:
 		var h := 6.0 + absf(sin(i * 1.7) * cos(i * 0.6)) * 26.0
 		var x := vr.position.x + 68 + i * 7.0
-		canvas.draw_line(Vector2(x, pc.y - h / 2.0), Vector2(x, pc.y + h / 2.0), C_DIM, 3.0)
+		canvas.draw_line(Vector2(x, pc.y - h / 2.0), Vector2(x, pc.y + h / 2.0), Color(C_DIM, 0.3 if gone else 1.0), 3.0)
 	_text(Vector2(vr.end.x - 52, vr.end.y - 10), str(ui.get("voice_len", "0:14")), 15, C_DIM)
 	y = vr.end.y + 6
-	if _broken > 0.0:
+	if gone:
 		var br := _bubble(s, y, str(ui.get("voice_broken", "")), false, Color("3a2224"), C_BAD)
 		y = br.end.y + 6
 	y += 16
@@ -205,6 +214,9 @@ func _paint_alisa(s: Rect2) -> void:
 	for m in out:
 		y = _bubble(s, y, str(m), true).end.y + 8
 	_text(Vector2(s.end.x - PAD - 150, y + 14), str(ui.get("unread", "")), 15, C_DIM, 150.0, HORIZONTAL_ALIGNMENT_RIGHT)
+	# Звонила — абонент недоступен: снимает вопрос «почему просто не позвонить».
+	y += 40
+	_text(Vector2(s.position.x, y + 14), str(ui.get("calls", "")), 15, C_DIM, s.size.x)
 
 
 func _paint_danya(s: Rect2) -> void:
