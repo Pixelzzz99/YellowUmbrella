@@ -22,7 +22,7 @@
   }},
 
   "cabinet": {"start": "a", "nodes": {
-    "a": {"speaker": "mira_thought", "emotion": "neutral", "text": "Гаечный ключ. И заколка-невидимка — наверное, тётина. Возьму обе.", "set": {"HasHairpin": true}, "end": true}
+    "a": {"speaker": "mira_thought", "emotion": "neutral", "text": "Гаечный ключ. И заколка-невидимка, тётина. Возьму обе: заколкой я открываю ящик стола, когда замок заедает.", "set": {"HasHairpin": true}, "end": true}
   }},
 
   "rag": {"start": "a", "nodes": {

@@ -79,7 +79,7 @@ static func compose() -> String:
 	if f.call("dinner_done"):
 		var keys_done: bool = g.has_item("keys") or f.call("keys_taken")
 		if Chapter1Rules.uncle_guards(outcome, f.call("fuse_off")) and not keys_done:
-			lines.append(_task("Отвлечь дядю Олега от вешалки (щиток в прихожей?)", false))
+			lines.append(_task("Отвлечь дядю Олега от вешалки (щиток в кладовке?)", false))
 		lines.append(_task("Взять ключи с вешалки", keys_done))
 		lines.append(_task("Выйти к дому Алисы", false))
 	else:
