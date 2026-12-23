@@ -59,28 +59,42 @@
     "out": {"speaker": "mira_thought", "emotion": "exhausted", "text": "Нет. Алиса ждёт.", "end": true}
   }},
 
-  "phone": {"start": "menu", "nodes": {
-    "menu": {"speaker": "phone", "text": "Телефон. 5 сообщений Алисе — все без ответа.", "set": {"phone_checked": true}, "next": "pick"},
-    "pick": {"choices": [
-      {"text": "Голосовое от Алисы", "if": {"dinner_done": false}, "next": "voice"},
-      {"text": "Голосовое от Алисы", "if": {"dinner_done": true}, "next": "broken"},
-      {"text": "Сообщение от Дани", "if": {"danya_sms": true, "danya_answered": false}, "next": "danya"},
-      {"text": "Чат с Алисой", "next": "alisa"},
-      {"text": "Убрать телефон", "next": "bye"}
-    ]},
-    "voice": {"speaker": "mira_thought", "emotion": "neutral", "text": "Голосовое шипит. Надо вытащить её голос из шума.", "events": [{"type": "open_voice"}], "end": true},
-    "broken": {"speaker": "phone", "text": "«Мало памяти. Файл повреждён.»", "next": "broken2"},
-    "broken2": {"speaker": "mira_thought", "emotion": "crying", "text": "Нет… Нет-нет-нет. Я не дослушала.", "end": true},
-    "alisa": {"speaker": "phone", "text": "Я: «ты где?» · «ответь» · «алис» · «я волнуюсь» · «пожалуйста». Прочитано: никогда.", "next": "pick"},
-    "danya": {"speaker": "phone", "text": "Даня: «Мир, привет! Ты как? Алисы опять не было. Хочешь, схожу с тобой к её дому вечером?»", "next": "danya_pick"},
-    "danya_pick": {"choices": [
-      {"text": "«Да, давай встретимся у её подъезда, одной страшно»", "set": {"Branch3_DanyaScore": 1, "DanyaHasThermos": true, "danya_answered": true}, "next": "warm"},
-      {"text": "«Я сама справлюсь, не мешай»", "set": {"Branch3_DanyaScore": -1, "danya_answered": true}, "next": "dry"},
-      {"text": "Не отвечать", "set": {"danya_answered": true, "danya_ignored": true}, "next": "pick"}
-    ]},
-    "warm": {"speaker": "phone", "text": "Даня: «Ок. Буду у подъезда. Возьму термос, там дубак»", "next": "pick"},
-    "dry": {"speaker": "phone", "text": "Даня: «…понял»", "next": "pick"},
-    "bye": {"speaker": "mira_thought", "emotion": "neutral", "text": "Потом.", "end": true}
+  "phone_ui": {
+    "hint_list": "Телефон. Выбери чат. «Отойти» — убрать.",
+    "hint_alisa": "▶ — послушать голосовое. ПКМ или стрелка вверху — назад.",
+    "hint_danya": "Ответить Дане — или промолчать. ПКМ или стрелка вверху — назад.",
+    "time": "19:42",
+    "battery": "12%",
+    "title": "Сообщения",
+    "me": "Я: ",
+    "alisa_name": "Алиса",
+    "danya_name": "Даня",
+    "voice_time": "вчера, 23:51",
+    "voice_len": "0:14",
+    "voice_broken": "«Мало памяти. Файл повреждён.»",
+    "alisa_out": ["ты где?", "ответь", "алис", "я волнуюсь", "пожалуйста"],
+    "unread": "не прочитано",
+    "danya_time": "сейчас",
+    "danya_msg": "Мир, привет! Ты как? Алисы опять не было. Хочешь, схожу с тобой к её дому вечером?",
+    "reply_label": "Ответить:",
+    "replies": {
+      "warm": "Да, давай встретимся у её подъезда, одной страшно",
+      "dry": "Я сама справлюсь, не мешай",
+      "ignore": "Не отвечать"
+    },
+    "typing": "Даня печатает",
+    "danya_answers": {
+      "warm": "Ок. Буду у подъезда. Возьму термос, там дубак",
+      "dry": "…понял"
+    }
+  },
+
+  "phone_voice": {"start": "a", "nodes": {
+    "a": {"speaker": "mira_thought", "emotion": "neutral", "text": "Голосовое шипит. Надо вытащить её голос из шума.", "end": true}
+  }},
+
+  "phone_broken": {"start": "a", "nodes": {
+    "a": {"speaker": "mira_thought", "emotion": "crying", "text": "Нет… Нет-нет-нет. Я не дослушала.", "end": true}
   }},
 
   "voice_message": "Мира, это я… Макс меня не отпускает. Говорит, я теперь его. Если скажут, что я сбежала, — не верь…",

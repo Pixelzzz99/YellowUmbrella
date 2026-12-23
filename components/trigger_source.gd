@@ -80,6 +80,11 @@ func fire() -> void:
 	AudioDirector.trigger_fired.emit(self)
 
 
+## Звук срабатывания ещё играет.
+func is_sounding() -> bool:
+	return active and _sounding > 0.0
+
+
 ## 0..1 — насколько громко триггер сейчас звучит для Миры.
 func audible() -> float:
 	if not is_inside_tree() or (continuous and not active) or (not continuous and _sounding <= 0.0):

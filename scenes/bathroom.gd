@@ -5,6 +5,12 @@ extends Location
 
 var drip: TriggerSource
 var faucet_magnet: MisokinesisSource
+## Магнит крана: базовая сила и рывок на каждой капле (курсор дёргается в ритм).
+const MAGNET_RADIUS := 520.0
+const MAGNET_STRENGTH := 0.7
+const DROP_KICK := 1.6
+const KICK_DECAY := 0.4
+var _kick := 0.0
 
 
 func _init() -> void:
@@ -23,9 +29,9 @@ func _setup() -> void:
 	add_child(tap)
 	drip = add_trigger("drip", tap, Vector2.ZERO, 6.0, 0.0, Vector2(1.2, 2.0))
 	faucet_magnet = MisokinesisSource.new()
-	faucet_magnet.radius = 380.0
-	faucet_magnet.strength = 0.35
-	faucet_magnet.swirl = 0.0
+	faucet_magnet.radius = MAGNET_RADIUS
+	faucet_magnet.strength = MAGNET_STRENGTH
+	faucet_magnet.swirl = 14.0
 	faucet_magnet.draw_visual = false
 	tap.add_child(faucet_magnet)
 	_update_faucet()
@@ -48,7 +54,16 @@ func _update_faucet() -> void:
 		drip.start()
 	drip.factor = 0.5 if GameState.get_flag("faucet_rag") else 1.0
 	faucet_magnet.active = not fixed
-	faucet_magnet.strength = 0.35 * drip.factor
+	faucet_magnet.strength = MAGNET_STRENGTH * drip.factor
+
+
+func _process(dt: float) -> void:
+	super(dt)
+	if drip.is_sounding():
+		_kick = 1.0
+	else:
+		_kick = maxf(0.0, _kick - dt / KICK_DECAY)
+	faucet_magnet.strength = MAGNET_STRENGTH * drip.factor * (1.0 + (DROP_KICK - 1.0) * _kick)
 
 
 func _look_or_reject(item: String, key: String) -> void:

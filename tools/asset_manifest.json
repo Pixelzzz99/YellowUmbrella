@@ -68,6 +68,9 @@
   {"op": "copy", "src": "res://Files/BG05_hallway_underside.png", "dst": "res://assets/bg/hallway_underside.png", "size": [1920, 1072]},
   {"op": "patch", "src": "res://Files/hallway_v2/BG05_hallway_nokeys.png", "dst": "res://assets/bg/hallway_nokeys_patch.png", "rect": [575, 280, 95, 170], "feather": 14},
   {"op": "patch", "src": "res://Files/hallway_v2/BG05_hallway_underside_nokeys.png", "dst": "res://assets/bg/hallway_underside_nokeys_patch.png", "rect": [575, 280, 95, 170], "feather": 14},
+  {"op": "patch", "src": "res://Files/hallway_v2/BG05_hallway_pantry.png", "dst": "res://assets/bg/hallway_pantry_patch.png", "rect": [0, 40, 335, 840], "feather": 18},
+  {"op": "patch", "src": "res://Files/hallway_v2/BG05_hallway_underside_pantry.png", "dst": "res://assets/bg/hallway_underside_pantry_patch.png", "rect": [0, 40, 335, 840], "feather": 18},
+  {"op": "copy", "src": "res://Files/phone/phone_closeup.png", "dst": "res://assets/closeups/phone.png"},
   {"op": "copy", "src": "res://Files/BG06_bathroom.png", "dst": "res://assets/bg/bathroom.png"},
   {"op": "copy", "src": "res://Files/BG06_bathroom_underside.png", "dst": "res://assets/bg/bathroom_underside.png", "size": [1920, 1072]},
 

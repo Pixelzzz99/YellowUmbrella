@@ -1,5 +1,6 @@
-## Прихожая (docs/chapter-1-design.md §4.2): щиток, вешалка с ключами, входная дверь — выход из главы.
-## Путь Б: Олег сидит у вешалки, пока Мира не выключит фонариком автомат зала на щитке.
+## Прихожая (docs/chapter-1-design.md §4.2): кладовка со щитком, вешалка с ключами, входная дверь — выход из главы.
+## Путь Б: Олег сидит у вешалки, пока Мира не выключит фонариком автомат зала на щитке в кладовке;
+## тогда он уходит в кладовку (налево, прочь от Миры и двери).
 ## Координаты — пиксели арта assets/bg/hallway.png (1920×1072).
 extends Location
 
@@ -8,6 +9,11 @@ var uncle: GameCharacter
 const KEYS_PATCH := Rect2(575, 280, 95, 170)   # px фона, как "rect" в asset_manifest.json
 var _keys_patch: Texture2D = AssetLoader.texture("bg/hallway_nokeys_patch.png")
 var _keys_patch_under: Texture2D = AssetLoader.texture("bg/hallway_underside_nokeys_patch.png")
+## Дверь кладовки на месте старого открытого щитка: заплатка поверх фона, всегда.
+const PANTRY_PATCH := Rect2(0, 40, 335, 840)   # px фона, как "rect" в asset_manifest.json
+const PANTRY_DOOR := Vector2(185, 985)         # куда уходит дядя
+var _pantry_patch: Texture2D = AssetLoader.texture("bg/hallway_pantry_patch.png")
+var _pantry_patch_under: Texture2D = AssetLoader.texture("bg/hallway_underside_pantry_patch.png")
 
 
 func _init() -> void:
@@ -28,7 +34,7 @@ func _setup() -> void:
 		uncle = add_character("uncle", "Дядя Олег", Color("7a6150"), img(560, 985), 640.0)
 		uncle.facing = 1
 
-	add_hotspot("fusebox", "Электрощиток", img_rect(50, 250, 318, 505), img(200, 970), _on_fusebox)
+	add_hotspot("fusebox", "Кладовка (щиток)", img_rect(50, 190, 330, 850), img(200, 970), _on_fusebox)
 	add_hotspot("rack", "Вешалка с ключами", img_rect(340, 240, 668, 700), img(470, 970), _on_rack)
 	add_hotspot("shoes", "Обувная полка", img_rect(370, 725, 660, 885), img(520, 970), func(i): _look_or_reject(i, "shoes"))
 	add_hotspot("front", "Входная дверь", img_rect(680, 190, 1032, 850), img(860, 970), _on_front)
@@ -137,10 +143,14 @@ func on_dialogue_finished(id: String) -> void:
 				hotspot("uncle").enabled = false
 				var u := uncle
 				uncle = null
+				# В кладовку, к щитку: налево, прочь от входной двери.
 				u.walking = true
-				u.facing = 1
+				u.facing = -1
+				var to := img(PANTRY_DOOR.x, PANTRY_DOOR.y)
 				var tw := create_tween()
-				tw.tween_property(u, "position", img(1800, 985), 1.6)
+				tw.tween_property(u, "position", to, absf(u.position.x - to.x) / 260.0)
+				tw.tween_callback(func(): u.walking = false)
+				tw.tween_property(u, "self_modulate:a", 0.0, 0.4)   # modulate занят тонировкой
 				tw.tween_callback(u.queue_free)
 		"hallway/exit":
 			GameState.set_flag("chapter1_done")
@@ -148,10 +158,14 @@ func on_dialogue_finished(id: String) -> void:
 
 
 func draw_decor(c: CanvasItem) -> void:
-	if not GameState.has_item("keys") and not GameState.get_flag("keys_taken"):
-		return
-	var r := img_rect(KEYS_PATCH.position.x, KEYS_PATCH.position.y, KEYS_PATCH.end.x, KEYS_PATCH.end.y)
-	if _keys_patch:
-		c.draw_texture_rect(_keys_patch, r, false)
-	if _keys_patch_under and Meltdown.underside > 0.01:
-		c.draw_texture_rect(_keys_patch_under, r, false, Color(1, 1, 1, Meltdown.underside))
+	_patch(c, PANTRY_PATCH, _pantry_patch, _pantry_patch_under)
+	if GameState.has_item("keys") or GameState.get_flag("keys_taken"):
+		_patch(c, KEYS_PATCH, _keys_patch, _keys_patch_under)
+
+
+func _patch(c: CanvasItem, px: Rect2, tex: Texture2D, under: Texture2D) -> void:
+	var r := img_rect(px.position.x, px.position.y, px.end.x, px.end.y)
+	if tex:
+		c.draw_texture_rect(tex, r, false)
+	if under and Meltdown.underside > 0.01:
+		c.draw_texture_rect(under, r, false, Color(1, 1, 1, Meltdown.underside))

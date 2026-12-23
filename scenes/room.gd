@@ -2,12 +2,16 @@
 ## Координаты — пиксели арта assets/bg/room_ch1.png (1920×1072), см. img()/img_rect().
 extends Location
 
-const SMS_DELAY := 20.0
+## Сообщение Дани приходит не сразу: телефон на столе мигает, пока чат Дани не открыт.
+const SMS_DELAY := 12.0
+const PHONE_PX := Rect2(1235, 555, 77, 52)   # телефон на столе, px фона
+const PHONE := preload("res://minigames/phone.gd")
 
 var tick: TriggerSource
 var alarm_magnet: MisokinesisSource
 var _sms_t := SMS_DELAY
-var _open_voice := false
+var _blink_t := 0.0
+var _was_blinking := false
 
 
 func _init() -> void:
@@ -73,15 +77,28 @@ func _alarm_alive(on: bool) -> void:
 
 func _process(dt: float) -> void:
 	super(dt)
-	# Сообщение от Дани: через 20 с после старта (или сразу после окна).
-	if not GameState.get_flag("danya_sms") and not GameState.modal:
+	# Сообщение от Дани: через SMS_DELAY секунд игры в комнате (диалоги и мини-игры не считаются).
+	if not GameState.get_flag("danya_sms") and not GameState.modal and not DialogueManager.active:
 		_sms_t -= dt
 		if _sms_t <= 0.0:
 			_danya_sms()
+	var blink := phone_blinking()
+	if blink:
+		_blink_t += dt
+	if blink or _was_blinking:
+		_backdrop.queue_redraw()
+	if blink != _was_blinking:
+		hotspot("phone").title = "Телефон — новое сообщение" if blink else "Телефон"
+	_was_blinking = blink
+
+
+func phone_blinking() -> bool:
+	return GameState.get_flag("danya_sms") and not GameState.get_flag("danya_read")
 
 
 func _danya_sms() -> void:
 	GameState.set_flag("danya_sms")
+	_blink_t = 0.0
 	# В наушниках сигнала не слышно — только иконка.
 	AudioDirector.toast.emit("Телефон мигнул: сообщение от Дани" if AudioDirector.cassette_on else "Бззз! Сообщение от Дани")
 
@@ -147,8 +164,6 @@ func _on_window(item: String) -> void:
 	else:
 		GameState.set_flag("window_seen")
 		DialogueManager.start("room/window")
-	if not GameState.get_flag("danya_sms"):
-		_sms_t = minf(_sms_t, 2.5)
 
 
 func _on_alarm(item: String) -> void:
@@ -172,7 +187,14 @@ func _on_alarm(item: String) -> void:
 func _on_phone(item: String) -> void:
 	if reject_item(item):
 		return
-	DialogueManager.start("room/phone")
+	var ph := PHONE.new()
+	add_child(ph)
+	await ph.finished
+	match ph.action:
+		"voice":
+			DialogueManager.start("room/phone_voice")
+		"broken":
+			DialogueManager.start("room/phone_broken")
 
 
 func _on_nightstand(item: String) -> void:
@@ -203,15 +225,12 @@ func _on_door(item: String) -> void:
 
 func on_dialogue_event(ev: Dictionary) -> void:
 	match ev.get("type", ""):
-		"open_voice":
-			_open_voice = true
 		"bad_ending":
 			GameState.set_flag("bad_ending")
 
 
 func on_dialogue_finished(id: String) -> void:
-	if id == "room/phone" and _open_voice:
-		_open_voice = false
+	if id == "room/phone_voice":
 		_voice_minigame()
 	elif id == "room/wardrobe_extreme" and GameState.get_flag("bad_ending"):
 		SceneRouter.goto("ending")
@@ -228,3 +247,18 @@ func _voice_minigame() -> void:
 		DialogueManager.start("room/voice_full")
 	else:
 		DialogueManager.start("room/voice_partial")
+
+
+## Телефон на столе светится и «вибрирует», пока сообщение Дани не прочитано.
+func draw_decor(c: CanvasItem) -> void:
+	if not phone_blinking():
+		return
+	var pulse := 0.5 + 0.5 * sin(_blink_t * TAU * 1.2)
+	var r := img_rect(PHONE_PX.position.x, PHONE_PX.position.y, PHONE_PX.end.x, PHONE_PX.end.y)
+	if _blink_t < 1.5 or fmod(_blink_t, 6.0) < 0.6:   # бзз при приходе и потом раз в 6 с
+		r.position += Vector2(randf_range(-2.0, 2.0), randf_range(-1.0, 1.0))
+	var ctr := r.get_center()
+	for i in 5:
+		c.draw_circle(ctr, r.size.x * (0.5 + i * 0.3), Color(0.6, 0.85, 1.0, (0.22 - i * 0.04) * (0.3 + pulse)))
+	c.draw_rect(r.grow(-r.size.y * 0.12), Color(0.8, 0.94, 1.0, 0.35 + 0.55 * pulse))
+	c.draw_circle(r.position + Vector2(r.size.x - 2, 2), 9.0, Color(0.95, 0.3, 0.25, 0.7 + 0.3 * pulse))
