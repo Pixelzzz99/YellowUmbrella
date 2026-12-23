@@ -12,6 +12,7 @@ var _keys_patch_under: Texture2D = AssetLoader.texture("bg/hallway_underside_nok
 ## Дверь кладовки на месте старого открытого щитка: заплатка поверх фона, всегда.
 const PANTRY_PATCH := Rect2(0, 40, 335, 840)   # px фона, как "rect" в asset_manifest.json
 const PANTRY_DOOR := Vector2(185, 985)         # куда уходит дядя
+const RACK_SPOT := Vector2(520, 1035)          # куда отходит Мира после щитка: ближе к камере, чем путь Олега
 var _pantry_patch: Texture2D = AssetLoader.texture("bg/hallway_pantry_patch.png")
 var _pantry_patch_under: Texture2D = AssetLoader.texture("bg/hallway_underside_pantry_patch.png")
 
@@ -55,6 +56,8 @@ func _start() -> void:
 	elif uncle and not GameState.get_flag("uncle_guard_seen"):
 		GameState.set_flag("uncle_guard_seen")
 		DialogueManager.start("hallway/uncle_guard")
+	elif GameState.get_flag("fuse_off") and not GameState.has_item("keys"):
+		look("fuse_done")   # Олег всё ещё в кладовке: мир помнит, куда он ушёл
 
 
 func _uncle_guards() -> bool:
@@ -90,6 +93,11 @@ func _on_fusebox(item: String) -> void:
 		look("fuse_need_light")
 		return
 	GameState.select_item("")
+	# Олег сидит в трёх шагах: Мира лезет в кладовку под предлогом, иначе он бы её заподозрил.
+	if not GameState.get_flag("pantry_excuse"):
+		GameState.set_flag("pantry_excuse")
+		DialogueManager.start("hallway/pantry_excuse")
+		await DialogueManager.ended
 	if await open_closeup(preload("res://minigames/fusebox.gd")):
 		_fuse_off()
 
@@ -97,6 +105,8 @@ func _on_fusebox(item: String) -> void:
 func _fuse_off() -> void:
 	GameState.set_flag("fuse_off")
 	ambient = Color(0.62, 0.6, 0.68)
+	# Мира в темноте отходит к вешалке — Олег пройдёт в кладовку у неё за спиной.
+	player.walk_to(img(RACK_SPOT.x, RACK_SPOT.y))
 	DialogueManager.start("hallway/fuse_off")
 
 

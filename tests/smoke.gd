@@ -225,7 +225,10 @@ func _run() -> void:
 		h._on_rack("")
 		await _play()
 		expect(not gs.has_item("keys"), "путь Б: ключи под охраной")
+		h.player.position = h.img(200, 970)              # Мира подошла к кладовке
 		h._on_fusebox("flashlight")
+		expect(root.get_node("DialogueManager").active, "у кладовки Олег спрашивает, куда она лезет")
+		await _play()                                   # «Тётя тряпку для пола просила»
 		await _wait(0.5)
 		mg = _closeup()
 		if mg == null:
@@ -238,6 +241,7 @@ func _run() -> void:
 		await _play()
 		await _wait(1.0)
 		expect(gs.get_flag("fuse_off") and h.uncle == null, "щиток: Олег ушёл")
+		expect(absf(h.player.position.x - h.img(h.RACK_SPOT.x, 0).x) < 30.0, "Мира отошла к вешалке, Олег прошёл за спиной")
 	h._on_rack("")
 	await _play()
 	expect(gs.has_item("keys"), "ключи взяты")

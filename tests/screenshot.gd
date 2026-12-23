@@ -97,13 +97,13 @@ func _run() -> void:
 	await _wait(0.8)
 	await _shot("c4_code_box")
 	for c in r.get_children():
-		if c.has_signal("finished"):
+		if c.has_method("close") and c.has_signal("finished") and not c.is_queued_for_deletion():
 			c.close(false)
 	r._on_wardrobe("")
 	await _wait(1.6)
 	await _shot("c5_breathing")
 	for c in r.get_children():
-		if c.has_signal("finished"):
+		if c.has_method("close") and c.has_signal("finished") and not c.is_queued_for_deletion():
 			c.close(false)
 
 	var h = await _scene("res://scenes/hallway.tscn", "room")
@@ -118,7 +118,11 @@ func _run() -> void:
 	await _shot("c7b_uncle_walk_keys_taken")
 	h.uncle.walking = false
 	gs.set_flag("keys_taken", false)
+	h.player.position = h.img(200, 970)
 	h._on_fusebox("flashlight")
+	await _wait(0.3)
+	await _shot("c7e_pantry_excuse")
+	dm.abort()
 	await _wait(0.6)
 	root.get_node("VCursor").set_process(false)
 	root.get_node("VCursor").pos = Vector2(1045, 560)
@@ -126,11 +130,12 @@ func _run() -> void:
 	await _shot("c8_fusebox")
 	root.get_node("VCursor").set_process(true)
 	for c in h.get_children():
-		if c.has_signal("finished"):
+		if c.has_method("close") and c.has_signal("finished") and not c.is_queued_for_deletion():
 			c.close(false)
 	await _wait(0.3)
 	h._fuse_off()
 	dm.abort()
+	await _wait(1.2)
 	h.on_dialogue_finished("hallway/fuse_off")
 	await _wait(0.9)
 	await _shot("c7d_uncle_to_pantry")
